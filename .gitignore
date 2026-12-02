@@ -1,0 +1,16 @@
+# Secrets — never commit. Testnet-only keys live in these files locally.
+.env
+.env.*
+.testnet-keys.json
+.testnet-keys-evidence.json
+# Build / toolchain output
+node_modules/
+out/
+cache/
+broadcast/
+dist/
+# OS / editor
+.DS_Store
+
+# SDD scratch (ledger, briefs, reports) — never commit.
+.superpowers/

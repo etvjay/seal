@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "ui-ux-design-pro": {
+      "commit": "3c24c74446e37634d33332e77db4445e2a9cac5b",
+      "computedHash": "7d8644c61293afabf07489fa689c6969c9c4b28041b28411e8550e95676a1ac0",
+      "skillPath": "skills/ui-ux-design-pro/SKILL.md",
+      "source": "saifyxpro/ui-ux-design-pro-skill",
+      "sourceType": "github"
+    },
+    "unslop": {
+      "commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
+      "computedHash": "34b16270083f9892424a0b41dec4d5f25a73709c9cffa7702e57c723000e6df5",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "heydamir/unslop",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

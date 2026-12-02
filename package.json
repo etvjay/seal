@@ -1,0 +1,25 @@
+{
+  "name": "my-dapp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A QoreChain EVM dApp: a Solidity Counter contract deployed and exercised with viem via @qorechain/evm.",
+  "scripts": {
+    "deploy": "tsx --env-file=.env scripts/deploy.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test scripts/onrun.test.ts scripts/fusion.test.ts scripts/verify-receipt.test.ts",
+    "x1": "tsx --env-file=.env scripts/x1-spike.ts",
+    "fusion": "tsx --env-file=.env scripts/fusion-spike.ts"
+  },
+  "dependencies": {
+    "@cosmjs/stargate": "0.39.0",
+    "@qorechain/evm": "^0.14.0",
+    "@qorechain/sdk": "0.14.0",
+    "viem": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,475 @@
+{
+ "accounts": {
+  "confirmer": {
+   "evm": "0xc36DDd7395De7ae60555ae386007807E8256dDD9",
+   "qor1": "qor1cdka6uu4meawvp244cuxqpuq06p9dhwe8z5t66"
+  },
+  "deployer": {
+   "evm": "0x837C7970F04E62b35021350a1C11f2782b7390bc",
+   "qor1": "qor1sd78ju8sfe3tx5ppx59pcy0j0q4h8y9u3fku07"
+  },
+  "operator": {
+   "evm": "0x11bF9347dD4cF6492Ae17414545ED16f96526B32",
+   "qor1": "qor1zxlex37afnmyj2hpws29ghk3d7t9y6eje0t74p"
+  },
+  "evidenceConfirmer": {
+   "evm": "0x563458038E3309CB0D83f05D749a402569aa287d",
+   "qor1": "qor12c69squwxvyukrvr7pwhfxjqy45652raqh54rr"
+  }
+ },
+ "address": "0xae1896384be019c697cdc4d5b1d5569c642a2e57",
+ "chainId": 9800,
+ "contract": "HybridActivationWindow",
+ "deploy": {
+  "blockNumber": 11127860,
+  "from": "0x837c7970f04e62b35021350a1c11f2782b7390bc",
+  "fromQor1": "qor1sd78ju8sfe3tx5ppx59pcy0j0q4h8y9u3fku07",
+  "note": "EVM tx: not indexed by the Cosmos /cosmos/tx/v1beta1/txs endpoint (\"tx not found\"); verified instead via eth_getTransactionReceipt on https://evm-testnet.qore.host, which returns this contract address and sender.",
+  "timestamp": "2026-12-02T04:55:14Z",
+  "tx": "0xa6e27a4d5638e688e03ec88b6d6c75c9918565cc2c462f035d3152fae8753a14"
+ },
+ "falsification": {
+  "blockId": "0xf068f04f413e5825be438b82b552bb3cfe04f595b97b182e79dd02e8ccb92781",
+  "readbackAfterRun": {
+   "budget": 1000,
+   "epochConsumed": 3,
+   "settledActionIds": [
+    "0x0092c4d1a9659f1823dbe138fcffa8a0cf5e34ad3bdbf8ede5b7a62c4b5a094d",
+    "0xe4119f252b6d235d8591a35a0d56473e90257239c88fb31803f2d9c850686c35"
+   ],
+   "spent": 100,
+   "windowEpoch": 3
+  },
+  "revertAttempts": {
+   "copiedKey": {
+    "expectedRevert": "PossessionNotProven()",
+    "tx": null
+   },
+   "note": "The three refusal treatments (replay reverts Replay(), rotation replay reverts EpochConsumed(), copied-key spend reverts PossessionNotProven()) were observed live with those revert selectors, but their transaction hashes were NOT recorded by the live-run script and reverted transactions emit no event logs, so they cannot be recovered from eth_getLogs. Do not treat the absence of a hash as absence of the attempt: the on-chain read-back after the run (budget 1000, spent 100, epochConsumed 3, windowEpoch 3, both action_ids settled=true) is consistent with exactly two successful spends and no successful replay.",
+   "replay": {
+    "expectedRevert": "Replay()",
+    "tx": null
+   },
+   "rotationReplay": {
+    "expectedRevert": "EpochConsumed()",
+    "tx": null
+   }
+  },
+  "sealedId": "0x1f114f5959f4906e3feb02901d188ed46c223d9c617302f51077bcfb47c60bb7",
+  "treatments": [
+   {
+    "blockNumber": 11127874,
+    "event": "BlockCreated",
+    "id": "createBlock",
+    "timestamp": "2026-12-02T04:55:35Z",
+    "tx": "0x774ea839642c7d238d8c9cda1abdccdcc844956c94224175e9683b5e29822f26"
+   },
+   {
+    "blockNumber": 11127877,
+    "event": "ManifestSealed",
+    "id": "sealManifest",
+    "timestamp": "2026-12-02T04:55:39Z",
+    "tx": "0x34ea3f7f3ad5f63bd661087564aa1d4526bd913e443fad08de46f67a6951ddc9"
+   },
+   {
+    "blockNumber": 11127879,
+    "event": "WindowActivated",
+    "id": "activateWindow",
+    "timestamp": "2026-12-02T04:55:42Z",
+    "tx": "0xe0801a0c3691a5065cdef8c480dda613d05f8db39d39537d9c773fcb07f0089b"
+   },
+   {
+    "actionId": "0x0092c4d1a9659f1823dbe138fcffa8a0cf5e34ad3bdbf8ede5b7a62c4b5a094d",
+    "blockNumber": 11127881,
+    "event": "Spent",
+    "id": "spend",
+    "timestamp": "2026-12-02T04:55:45Z",
+    "tx": "0x605400abc4806cacdd7660a414a9c663ffeb46039d7d896128869519ad9a4844"
+   },
+   {
+    "blockNumber": 11127882,
+    "event": "KeyRotated",
+    "id": "rotateKey",
+    "timestamp": "2026-12-02T04:55:46Z",
+    "tx": "0x9acadd6efee1eaa13426d14b7a0828b909500d232da5f6b0549c57a200039ab4"
+   },
+   {
+    "blockNumber": 11127884,
+    "event": "WindowActivated",
+    "id": "reproofActivateWindow",
+    "timestamp": "2026-12-02T04:55:49Z",
+    "tx": "0xb7c929ce836ea51955651ba4350e3d370bb0682a9f25f19ecdb1b9914e7fe318"
+   },
+   {
+    "actionId": "0xe4119f252b6d235d8591a35a0d56473e90257239c88fb31803f2d9c850686c35",
+    "blockNumber": 11127885,
+    "event": "Spent",
+    "id": "spendAfterReproof",
+    "timestamp": "2026-12-02T04:55:51Z",
+    "tx": "0x331b81e0718d2b89388141d58c4ae36ab2583b84ae5a1fed78e0692de5553bda"
+   }
+  ]
+ },
+ "funding": {
+  "faucetClaim": "100 QOR to the deployer, claimed by Jason at dashboard.qorechain.io/faucet, 2026-12-02",
+  "splits": [
+   {
+    "amountQor": 10,
+    "blockNumber": 11127846,
+    "timestamp": "2026-12-02T04:54:54Z",
+    "to": "operator",
+    "tx": "00492E27A82D2E477DD7CA9C58202689037D4B2E6B8DB7C9AF9FC54FC284A765"
+   },
+   {
+    "amountQor": 10,
+    "blockNumber": 11127848,
+    "timestamp": "2026-12-02T04:54:57Z",
+    "to": "confirmer",
+    "tx": "35EF1274B4B745F01BCAF2DB80CA1E6319C2730B8FC11F193BBCE5E8534A915E"
+   }
+  ]
+ },
+ "howVerified": "All heights/timestamps above were fetched read-only on 2026-12-02: Cosmos txs via https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<hash>, EVM receipt/logs/blocks/code via https://evm-testnet.qore.host (eth_getTransactionReceipt, eth_getLogs, eth_getBlockByNumber, eth_getCode). Event topics were matched to the ABI by keccak256 of the canonical event signatures. Diana re-genesis can invalidate live state; if a probe below fails, re-run scripts/probe.ts and update this file \u2014 never edit a hash by hand.",
+ "keyRegistrations": [
+  {
+   "account": "operator",
+   "blockNumber": 11127851,
+   "possessionProven": true,
+   "timestamp": "2026-12-02T04:55:01Z",
+   "tx": "2705F91356F171BE967C853935AF8757AE6DA3075261E1EC12800D2D25685DAE"
+  },
+  {
+   "account": "confirmer",
+   "blockNumber": 11127854,
+   "possessionProven": true,
+   "timestamp": "2026-12-02T04:55:05Z",
+   "tx": "5EFCC0E8DD0EFCA224D828253CB363C0442016743B502A6C167D78CB3A83AD28"
+  },
+  {
+   "account": "evidence confirmer (fresh, run 2)",
+   "blockNumber": 11169577,
+   "possessionProven": true,
+   "timestamp": "2026-12-02T21:51:59Z",
+   "tx": "3D0BA4A8BB3E717791BD3549594E0F6BE4E833CB728B0B30E9F89B1F9ADB738A"
+  }
+ ],
+ "network": "qorechain-diana",
+ "runtime": {
+  "bytes": 8537,
+  "keccak256": "0xb4d549a592bffc72312d5eefc7df912c73670fd2417032ec95c6ec35b13d87f7",
+  "sha256": "1e7c0fedaebdd9a5ae2125f656ac928ae129fae9da8772d42f4daf55ff380e48",
+  "verified": "2026-12-02: fresh solc 0.8.24 compile from contracts/compile-input.json reproduces the on-chain runtime bytecode byte-for-byte (eth_getCode). See artifacts/MANIFEST.sha256 and scripts/verify-artifact.mjs."
+ },
+ "redeemAfterRevoke": {
+  "script": "scripts/redeem-after-revoke.ts",
+  "run": "2026-12-02T06:15:01Z-06:15:48Z",
+  "council": "run 196a962965ec4786, thought 0afe79516fa9 (ProofPass steal)",
+  "blockId": "0x1d5001547e6d559a7d54046eb14237fc212fa7fdd5ef73f8193e57bbf67f4389",
+  "sealedId": "0x57fd4923f805edd9762145669ee916b293368f60c3cacb9af1fccae48fb0ab82",
+  "sealedPayload": "receipt: Ama fridge warranty 2026, Lagos",
+  "treatments": [
+   {
+    "id": "R1",
+    "event": "BlockCreated",
+    "blockNumber": 11131165,
+    "timestamp": "2026-12-02T06:15:30Z",
+    "tx": "0xbd14a5e793d88ba1355dd470d4449362cea66e56b73506c8adf2532abedb1617"
+   },
+   {
+    "id": "R2",
+    "event": "WindowActivated",
+    "blockNumber": 11131170,
+    "timestamp": "2026-12-02T06:15:38Z",
+    "tx": "0xcd30c3596ef38cb06fa065d7eabdb3413116869dc1bc1647a4d5262b659670bf"
+   },
+   {
+    "id": "R3",
+    "event": "SealedSettled",
+    "actionId": "0x19a6d4432a10af833cfe31ecec19747c5afb4de2504ea70f7f7c0402afc6fc2e",
+    "blockNumber": 11131171,
+    "timestamp": "2026-12-02T06:15:39Z",
+    "tx": "0x60d01271368d43c52edf741d5cb1b0d3b18334b1a7710066b238009aaa6805c2"
+   },
+   {
+    "id": "R4",
+    "event": "KeyRotated",
+    "blockNumber": 11131172,
+    "timestamp": "2026-12-02T06:15:41Z",
+    "tx": "0x782f3a6d638d5b07cc84251be81a57cfacdaccb0020b026672d52e985b4b30f1",
+    "reverts": [
+     "re-settle same sealedId -> SealedAlreadySettled",
+     "old-epoch spend -> EpochConsumed"
+    ]
+   },
+   {
+    "id": "R5",
+    "event": "WindowActivated",
+    "blockNumber": 11131174,
+    "timestamp": "2026-12-02T06:15:44Z",
+    "tx": "0x16338e272d58cf3aa105d835e146d057e19c1c059553a9e041b6ca7a46a6870f",
+    "note": "re-proof activation"
+   },
+   {
+    "id": "R5b",
+    "event": "Spent",
+    "actionId": "0xa37047802367884c18fb3d1811e7b737a2b59606a1feb3df1811cc24e4b618b8",
+    "blockNumber": 11131175,
+    "timestamp": "2026-12-02T06:15:45Z",
+    "tx": "0x327d5e759966829911699deea4667ebccba89ab2116d8e1be517ca47d8981581",
+    "note": "spend 50 wei after re-proof"
+   },
+   {
+    "id": "R6",
+    "event": "MandateRevoked",
+    "blockNumber": 11131177,
+    "timestamp": "2026-12-02T06:15:48Z",
+    "tx": "0xb419d9fa1d1d5e406c984c3d1ced20dff058babf6015699565f0f495eb87ab19",
+    "reverts": [
+     "re-settle same sealedId -> SealedAlreadySettled",
+     "fresh spend -> BlockRevoked",
+     "new activation -> BlockRevoked"
+    ]
+   }
+  ],
+  "readbackAfterRun": {
+   "budget": 1000,
+   "spent": 100,
+   "epochConsumed": 3,
+   "windowEpoch": 3,
+   "revoked": true,
+   "sealedSettled": true,
+   "merchantDeltaWei": 100,
+   "contractBalanceWeiTotal": 2750
+  },
+  "limitR8": "Contract balance 2750 wei is the TOTAL across all blocks on this contract (fusion block 900 unspent + aborted RAR block 1 950 unspent + this block 900 unspent). This block's unspent share is 900 wei and has no reclaim path: the ABI has no withdraw/refund/reclaim function. Settled payment safe; owner's unspent reserve IS trapped after revokeMandate. Do not claim 'funds never trapped'.",
+  "abortedAttempt": {
+   "note": "First live run (blocks 11131145-11131149): R1-R3 passed, then R4 FAILED on a wrong expectation in the script, not the contract \u2014 the fresh spend was simulated under the NEW epoch (reverts WindowNotOpen) instead of the OLD epoch (reverts EpochConsumed). Script fixed, rerun on a fresh block (RAR/BLOCK/2 above). Aborted block state: created, activated epoch 1, settled 50 wei, rotated (epochConsumed 2).",
+   "txs": [
+    {
+     "id": "R1",
+     "blockNumber": 11131145,
+     "timestamp": "2026-12-02T06:15:01Z",
+     "tx": "0x062c351145e4be969d531e83fa4e675b54286f22842e18456beb7f9ffc76b322"
+    },
+    {
+     "id": "R2",
+     "blockNumber": 11131148,
+     "timestamp": "2026-12-02T06:15:06Z",
+     "tx": "0x8bfb737eedeaba86046a69ef9d313c6ceab59d4925bf0437d572d641561c6240"
+    },
+    {
+     "id": "R3",
+     "blockNumber": 11131149,
+     "timestamp": "2026-12-02T06:15:07Z",
+     "tx": "0x607fcfc94dfd0933b307f9d07259568dc852df94209c5544856356806935eec7"
+    }
+   ],
+   "blockId": "0x4cb3ddafab6e61b7d954f50b08a15d40a7b3537252493035d229c7f1700c31ac",
+   "sealedId": "0x7b782dc18c9c1804f207d164886de3767863bf71d27dfbf9e7edad95f8d0b412",
+   "actionId": "0xe28d0357ba8d56d45259f4e7a01d56e0d7d3ee45f666687b7b2421857b9e7e28"
+  },
+  "howVerifiedNote": "Full blockId/sealedId/actionId values above were recovered from the tx receipts' event logs (eth_getTransactionReceipt), because eth_getLogs range queries return empty on this RPC."
+ },
+ "evidenceE2E": {
+  "script": "scripts/evidence-e2e.ts",
+  "run": "2026-12-02T21:51:55Z-21:52:30Z",
+  "model": "Evidence \u2014 a freshly generated wallet acts as the confirmer: live ML-DSA-87 key registration with proof of possession, live confirmation of the Evidence receipt, genuine on-chain PQC key rotation (MsgRotatePQCKey) and re-proof with the new key.",
+  "confirmer": {
+   "evm": "0x563458038E3309CB0D83f05D749a402569aa287d",
+   "qor1": "qor12c69squwxvyukrvr7pwhfxjqy45652raqh54rr",
+   "note": "Fresh 24-word mnemonic generated for this run only. Keys in .testnet-keys-evidence.json (chmod 600, gitignored). NOT the earlier confirmer 0xc36D\u2026 and NOT Jason's QoreX wallet."
+  },
+  "operator": "0x11bF9347dD4cF6492Ae17414545ED16f96526B32",
+  "merchant": "0x10C33AE8fa2298feE86125430B5ba2a39EeCe783",
+  "blockId": "0xe01422b209b95c2336338170b41b34a6a149471612a53b3b12c9eb73cb55e390",
+  "sealedId": "0x817551c201bc90cea5abd2b695a6a72166bad76f726e52a58a196947546a8767",
+  "sealedPayload": "receipt: evidence confirmer e2e, 2 Dec 2026, Lagos",
+  "sealedCommitment": "0x2027bed72c96b73bf6e14b34772896c7914eae88af854ac709bc2ea53e5124ba",
+  "ctHash": "0xd78ad5191c6ac71247e567d4e8c1cb972a94c4d5a1612be7b1150c99eb400cc3",
+  "actionIds": [
+   "0xa7e2efd4ef3327191b59285c07742ccbca2a40bef6834b805e5a235d039bde0f",
+   "0x276295163220db4fb76eda39262639a82c41d492a90d1c49ee2eb69337383f5e",
+   "0x647998e36e80c37644c9c90a4329522c3f21805bf3b6b17628c1b7b81d47936a"
+  ],
+  "setup": [
+   {
+    "id": "S1",
+    "event": "bankSend 5 QOR deployer -> confirmer",
+    "height": 11169574,
+    "timestamp": "2026-12-02T21:51:55Z",
+    "tx": "DC51FE860DF5856F82D93ED5C1005065722677542A29082F8ADE9E9157338AD2"
+   },
+   {
+    "id": "S2",
+    "event": "RegisterPQCKey (ML-DSA-87, proof of possession)",
+    "height": 11169577,
+    "timestamp": "2026-12-02T21:51:59Z",
+    "tx": "3D0BA4A8BB3E717791BD3549594E0F6BE4E833CB728B0B30E9F89B1F9ADB738A"
+   },
+   {
+    "id": "S3",
+    "event": "OpenEvmWindow (scoped, confirmer)",
+    "height": 11169580,
+    "timestamp": "2026-12-02T21:52:04Z",
+    "tx": "F9AE2FE13C771BC4C34D430A5A3AC3D479CCE80A687AB45CC559C61829754DC9"
+   }
+  ],
+  "treatments": [
+   {
+    "id": "E1",
+    "event": "BlockCreated",
+    "blockNumber": 11169584,
+    "timestamp": "2026-12-02T21:52:09Z",
+    "tx": "0xc7b15f45c6a8b8ef0baa4fd30489a93b7ffc7a977f0c44d037944ba0ab0b7dc2"
+   },
+   {
+    "id": "E1",
+    "event": "RecipientAdded",
+    "blockNumber": 11169585,
+    "timestamp": "2026-12-02T21:52:11Z",
+    "tx": "0x2cf475e0f0a35aec2824e6349a270679d5e617245fddc5f36871ab500a65fb5f"
+   },
+   {
+    "id": "E1",
+    "event": "ManifestSealed",
+    "blockNumber": 11169586,
+    "timestamp": "2026-12-02T21:52:12Z",
+    "tx": "0x9882fbd0146f7b60fdd99d009e2c2228e137b3ed3c963133ce8c0e2232ae1cbb"
+   },
+   {
+    "id": "E2",
+    "event": "WindowActivated",
+    "blockNumber": 11169588,
+    "timestamp": "2026-12-02T21:52:15Z",
+    "tx": "0x9f5c4109de4c78f4fde1f2d54a57532f8138ca9b0656f52a6c0d0b5743d1b5f2",
+    "note": "fresh confirmer's live ML-DSA-87 confirmation, epoch 1"
+   },
+   {
+    "id": "E3",
+    "event": "Spent",
+    "actionId": "0xa7e2efd4ef3327191b59285c07742ccbca2a40bef6834b805e5a235d039bde0f",
+    "blockNumber": 11169589,
+    "timestamp": "2026-12-02T21:52:17Z",
+    "tx": "0xd9d946ce55753a8b3d7f73ba0e740bfb022cd2b3004d4ff3a31801eb5f152c1d",
+    "note": "operator spends 50 wei to merchant"
+   },
+   {
+    "id": "E4",
+    "event": "SealedSettled",
+    "actionId": "0x276295163220db4fb76eda39262639a82c41d492a90d1c49ee2eb69337383f5e",
+    "blockNumber": 11169590,
+    "timestamp": "2026-12-02T21:52:18Z",
+    "tx": "0x4edd98890cd39748e7197e9f7664ad269678182777029aef7b9bd3b8c06b189d",
+    "note": "settle sealed receipt, 50 wei; second settle reverts SealedAlreadySettled (simulated)"
+   },
+   {
+    "id": "E5",
+    "event": "PqcKeyRotated (MsgRotatePQCKey)",
+    "height": 11169592,
+    "timestamp": "2026-12-02T21:52:21Z",
+    "tx": "71FE9DAF1A34484EB8AB343C8010D7A73A74140DB1BC8777B1A0B428A06ECA12",
+    "note": "genuine ML-DSA-87 key rotation: fresh random keypair, dual-signed rotation bytes, new key registered + possessionProven"
+   },
+   {
+    "id": "E5",
+    "event": "KeyRotated",
+    "blockNumber": 11169594,
+    "timestamp": "2026-12-02T21:52:24Z",
+    "tx": "0x445e2d1ea80c58342cb3eabb83615281dac020a59e346bfa860cd7c10dd05ef3",
+    "reverts": [
+     "re-settle same sealedId -> SealedAlreadySettled",
+     "old-epoch spend -> EpochConsumed"
+    ]
+   },
+   {
+    "id": "E6",
+    "event": "WindowActivated",
+    "blockNumber": 11169596,
+    "timestamp": "2026-12-02T21:52:27Z",
+    "tx": "0x7b4c18d0b5a19fc88acc057a320a41cfa7da9bdfedc7b9c06b14f97f9324cf29",
+    "note": "re-proof activation with the NEW keypair, epoch 3"
+   },
+   {
+    "id": "E6",
+    "event": "Spent",
+    "actionId": "0x647998e36e80c37644c9c90a4329522c3f21805bf3b6b17628c1b7b81d47936a",
+    "blockNumber": 11169597,
+    "timestamp": "2026-12-02T21:52:28Z",
+    "tx": "0xe8ac1cb10c07067aa5ee790946c9dbb6e766203ec34cfd27f4ea25ac8c51c0b1",
+    "note": "spend 50 wei after re-proof"
+   },
+   {
+    "id": "E7",
+    "event": "MandateRevoked",
+    "blockNumber": 11169598,
+    "timestamp": "2026-12-02T21:52:30Z",
+    "tx": "0x0739bfea6f1a525f257ed26b1616973bcbc9eddc18b7927d9d723c59b19f8173",
+    "reverts": [
+     "re-settle same sealedId -> SealedAlreadySettled",
+     "fresh spend -> BlockRevoked",
+     "new activation -> BlockRevoked"
+    ]
+   }
+  ],
+  "readbackAfterRun": {
+   "budget": 1000,
+   "spent": 150,
+   "epochConsumed": 3,
+   "windowEpoch": 3,
+   "revoked": true,
+   "sealedSettled": true,
+   "merchantDeltaWei": 150,
+   "contractBalanceWeiTotal": 4500
+  },
+  "limitE9": "Contract balance 4500 wei is the TOTAL across all blocks on this contract (fusion block 900 unspent + aborted RAR block 1 950 unspent + RAR block 2 900 unspent + evidence block 1 900 unspent + this block 850 unspent). This block's unspent share is 850 wei and has no reclaim path: the ABI has no withdraw/refund/reclaim function. Settled payment safe; owner's unspent reserve IS trapped after revokeMandate. Do not claim 'funds never trapped'.",
+  "abortedAttempt": {
+   "note": "First Evidence attempt (fresh confirmer 0xe58DbE279E37bb99946C5A07bAba8e10937B676a / qor1ukxmufu7x7aen9rvtgrm4w5wzzfhkem2lz52vd): S0-S4 and E1-E4 all PASSED (block 0xc57c95060ab4d02125e4dc17bc1e1620922802eacad08a1423b9e47701817abc, blocks 11169483-11169488, 21:49:41-21:49:48Z), then E5 FAILED on a tooling bug, not the contract: the script stored the rotated keypair only AFTER a verification fetch, and fetchPqcStatus caches per address, so the check read the pre-rotation key and failed \u2014 and the rotated keypair's secret was never stored, so that wallet's registered ML-DSA-87 key is now unholdable. The rotation itself SUCCEEDED on-chain (tx 56818352B69CE039F01E3DE62BA76536B084925EC325D1DCB9FA20EB4BD5CA56, height 11169491, code 0, pqc_key_rotated event). Script fixed (store-before-broadcast + clearPqcStatusCache) and rerun on a fresh block with a second fresh confirmer (this record). Aborted block state at last read: spent 100, epochConsumed 1, windowEpoch 1, revoked false, sealed settled true; its 900 wei unspent reserve sits in the contract.",
+   "txs": [
+    {
+     "id": "E1",
+     "blockNumber": 11169483,
+     "timestamp": "2026-12-02T21:49:41Z",
+     "tx": "0xaefcbfa0e5b6573f4a3c8b2ed320daaa6c02d8a67a98d6690af1d782a37eacf0"
+    },
+    {
+     "id": "E1",
+     "blockNumber": 11169484,
+     "timestamp": "2026-12-02T21:49:42Z",
+     "tx": "0x08fd3dab98020b0cf7ff8ef7da3e5d5a4d8ab42da57e08e8d2dabe2408d2cc21"
+    },
+    {
+     "id": "E1",
+     "blockNumber": 11169485,
+     "timestamp": "2026-12-02T21:49:44Z",
+     "tx": "0xde915ac5886b00f1c3b1e125e2fe487c6f223a5b6f20ff157883efb6b811b0f9"
+    },
+    {
+     "id": "E2",
+     "blockNumber": 11169486,
+     "timestamp": "2026-12-02T21:49:45Z",
+     "tx": "0x4d76f97d424f97113c13d44193d4018d118a577f01986118c499a0c8ba484bd2"
+    },
+    {
+     "id": "E3",
+     "blockNumber": 11169487,
+     "timestamp": "2026-12-02T21:49:47Z",
+     "tx": "0x911404f2050a561e073331185614323e51286c234f8115e6d51f831daee42c0d"
+    },
+    {
+     "id": "E4",
+     "blockNumber": 11169488,
+     "timestamp": "2026-12-02T21:49:48Z",
+     "tx": "0x3fd19aff47b3dbdff25d9548a7f43e5c3416a302b5a22e40fa7b169da3f58be7"
+    },
+    {
+     "id": "E5-rotatePqc",
+     "height": 11169491,
+     "timestamp": "2026-12-02T21:49:53Z",
+     "tx": "56818352B69CE039F01E3DE62BA76536B084925EC325D1DCB9FA20EB4BD5CA56",
+     "note": "rotation landed on-chain (code 0, pqc_key_rotated) but the rotated keypair secret was never stored"
+    }
+   ]
+  },
+  "howVerifiedNote": "Block numbers and timestamps recovered from tx receipts (eth_getTransactionReceipt + eth_getBlockByNumber) and the Cosmos tx endpoint, because eth_getLogs range queries return empty on this RPC. Revert checks were simulations (simulateContract), not sent transactions."
+ }
+}

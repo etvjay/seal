@@ -1,0 +1,10 @@
+# HybridActivationWindow runtime bytecode — diana testnet, chain 9800
+# Contract: 0xae1896384be019c697cdc4d5b1d5569c642a2e57
+# Source: contracts/HybridActivationWindow.sol
+# Compiled with: solc 0.8.24, optimizer enabled, runs 200, metadata.bytecodeHash ipfs
+#   (canonical input: contracts/compile-input.json)
+# Verified 2026-12-02: a fresh compile from contracts/compile-input.json
+# reproduces this runtime bytecode byte-for-byte (see scripts/verify-artifact.mjs).
+# keccak256 is the value a judge compares against `cast code <contract>` on chain 9800.
+keccak256 0xb4d549a592bffc72312d5eefc7df912c73670fd2417032ec95c6ec35b13d87f7  runtime (8537 bytes)
+sha256 1e7c0fedaebdd9a5ae2125f656ac928ae129fae9da8772d42f4daf55ff380e48  runtime (8537 bytes)
