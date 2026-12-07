@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifier: Seal a receipt. Verify it in 2040.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000000;
+    --zinc: #141415;
+    --surface: #19191b;
+    --raised: #232325;
+    --white: #ffffff;
+    --ghost: #fafafa;
+    --offwhite: #ededed;
+    --secondary: #c2c2c7;
+    --muted: #9a9aa0;
+    --red: #ef4444;
+    --ink: #171717;
+    --ink-secondary: #525252;
+    --line-dark: rgba(255, 255, 255, 0.1);
+    --line-light: rgba(0, 0, 0, 0.1);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--offwhite);
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--red); color: var(--white); }
+  .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.82em;
+  }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 50;
+    mix-blend-mode: difference; color: var(--white);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 2rem;
+  }
+  nav .brand {
+    font-weight: 500; font-size: 1.125rem; letter-spacing: 0;
+    text-decoration: none; color: var(--white);
+  }
+  nav ul { display: flex; gap: 2rem; list-style: none; }
+  nav ul a {
+    color: var(--white); text-decoration: none;
+    font-size: 1rem; font-weight: 400; letter-spacing: 0;
+    transition: opacity 150ms var(--ease);
+  }
+  nav ul a:hover { opacity: 0.55; }
+  .menu-btn {
+    display: none; background: none; border: 0; cursor: pointer;
+    width: 2.75rem; height: 2.75rem; position: relative;
+  }
+  .menu-btn span {
+    display: block; width: 1.75rem; height: 2px; background: var(--white);
+    margin: 0.375rem auto; transition: transform 180ms var(--ease), opacity 180ms var(--ease);
+  }
+  .menu-btn.open span:nth-child(1) { transform: translateY(0.5rem) rotate(45deg); }
+  .menu-btn.open span:nth-child(2) { opacity: 0; }
+  .menu-btn.open span:nth-child(3) { transform: translateY(-0.5rem) rotate(-45deg); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 8rem 2rem 4rem;
+    background: var(--black);
+  }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 4rem;
+    align-items: center; width: 100%; max-width: 90rem; margin: 0 auto;
+  }
+  .hero .kicker {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.875rem; color: var(--muted); font-weight: 400;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 6vw, 4.5rem); line-height: 1.04; font-weight: 500;
+    letter-spacing: -0.02em; color: var(--offwhite);
+  }
+  .hero h1 .dim { color: var(--secondary); font-weight: 400; }
+  .hero .lede {
+    max-width: 36rem; margin-top: 1.5rem;
+    font-size: 1.125rem; font-weight: 400; color: var(--offwhite);
+  }
+  .hero .lede strong { color: var(--offwhite); font-weight: 500; }
+  .hero .actions { display: flex; align-items: center; gap: 1.5rem; margin-top: 2rem; }
+  .btn-primary {
+    display: inline-flex; align-items: center; height: 3rem; padding: 0 1.25rem;
+    background: var(--offwhite); color: var(--black); text-decoration: none;
+    font-size: 1rem; font-weight: 500;
+    transition: background-color 150ms var(--ease);
+  }
+  .btn-primary:hover { background: var(--white); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:focus-visible { outline: 2px solid var(--offwhite); outline-offset: 2px; }
+  .link-quiet { color: var(--secondary); text-decoration: underline; text-underline-offset: 0.25rem; font-size: 1rem; transition: color 150ms var(--ease); }
+  .link-quiet:hover { color: var(--offwhite); }
+  .link-quiet:focus-visible { outline: 2px solid var(--offwhite); outline-offset: 2px; }
+
+  /* hero receipt preview */
+  .hero-preview {
+    background: var(--surface); border: 1px solid var(--line-dark);
+    padding: 1.5rem;
+  }
+  .hero-preview .tag {
+    display: inline-block; font-size: 0.75rem; letter-spacing: 0.01em;
+    font-weight: 500; color: var(--offwhite);
+    border: 1px solid rgba(255, 255, 255, 0.25); padding: 0.25rem 0.5rem;
+  }
+  .hero-preview .payload {
+    font-size: 1.5rem; font-weight: 500; letter-spacing: -0.01em;
+    line-height: 1.25; margin: 1rem 0 1.5rem;
+  }
+  .hero-preview dl { border-top: 1px solid var(--line-dark); }
+  .hero-preview .row {
+    display: grid; grid-template-columns: 9rem 1fr; gap: 1rem;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--line-dark); align-items: baseline;
+  }
+  .hero-preview dt { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+  .hero-preview dd { margin: 0; }
+  .hash { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8125rem; word-break: break-all; line-height: 1.6; }
+  .hero-preview .note { margin-top: 1rem; color: var(--muted); font-size: 0.875rem; }
+
+  /* ---------- sections ---------- */
+  section { padding: 6rem 2rem; position: relative; }
+  .section-inner { max-width: 90rem; margin: 0 auto; }
+  .section-head {
+    font-size: 2.25rem; line-height: 1.15; font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .section-head .dim { color: var(--secondary); font-weight: 400; }
+  .light .section-head .dim { color: var(--ink); }
+  .section-label {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.875rem; color: var(--muted); font-weight: 400;
+    margin-bottom: 1rem; display: block;
+  }
+  .light { background: var(--white); color: var(--ink); }
+  .light .section-label { color: var(--ink-secondary); }
+  .dark { background: var(--zinc); color: var(--offwhite); }
+  .body-copy { font-size: 1.125rem; font-weight: 400; margin-top: 1.5rem; max-width: 36rem; color: inherit; }
+  .light .body-copy { color: var(--ink); }
+  .dark .body-copy { color: var(--offwhite); }
+  .body-copy strong { font-weight: 500; color: inherit; }
+  .light .body-copy strong { color: var(--ink); }
+  .dark .body-copy strong { color: var(--offwhite); }
+
+  /* ---------- steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem; align-items: start; }
+
+  /* ---------- problem ---------- */
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+  .problem-cell { border-top: 1px solid var(--line-light); padding-top: 1.5rem; }
+  .problem-cell h3 { font-size: 1.5rem; font-weight: 500; letter-spacing: -0.01em; }
+  .problem-cell h3 .dim { color: var(--ink); font-weight: 400; }
+  .problem-cell p { margin-top: 1rem; font-size: 1.0625rem; color: var(--ink); }
+  .problem-cell p code { background: rgba(0, 0, 0, 0.06); padding: 0.1em 0.35em; }
+
+  /* ---------- receipt exhibit ---------- */
+  .exhibit {
+    border: 1px solid var(--line-dark);
+    padding: 2rem; margin-top: 3rem; position: relative;
+    background: var(--surface);
+  }
+  .exhibit .tag {
+    display: inline-block; font-size: 0.75rem; letter-spacing: 0.01em;
+    font-weight: 500; color: var(--offwhite);
+    border: 1px solid rgba(255, 255, 255, 0.25); padding: 0.25rem 0.5rem;
+  }
+  .exhibit .payload {
+    font-size: 1.75rem; font-weight: 500;
+    letter-spacing: -0.01em; line-height: 1.2; margin: 1.25rem 0 1rem;
+  }
+  .exhibit .story { color: var(--offwhite); max-width: 40rem; }
+  .exhibit .story em { color: var(--offwhite); font-style: normal; font-weight: 500; }
+  .hashlist { margin-top: 2rem; border-top: 1px solid var(--line-dark); }
+  .hashlist .row {
+    display: grid; grid-template-columns: 11rem 1fr; gap: 1rem;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--line-dark); align-items: baseline;
+  }
+  .hashlist dt { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+  .hashlist dd { margin: 0; }
+  .exhibit .note { margin-top: 1.5rem; color: var(--muted); font-size: 0.875rem; max-width: 40rem; }
+
+  /* ---------- confirmer grid ---------- */
+  .cards { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 1.5rem; margin-top: 3rem; align-items: start; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line-dark);
+    padding: 1.5rem; transition: background-color 150ms var(--ease);
+  }
+  .card:hover { background: var(--raised); }
+  .card:focus-visible { outline: 2px solid var(--offwhite); outline-offset: 2px; }
+  .card .num {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.875rem; color: var(--muted);
+  }
+  .card .kind { font-size: 0.875rem; color: var(--muted); font-weight: 400; margin-top: 1rem; display: block; }
+  .card h3 { font-size: 1.75rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.15; color: var(--white); margin-top: 0.25rem; }
+  .card p { margin-top: 0.75rem; font-size: 1rem; color: var(--offwhite); }
+  .card p strong { color: var(--offwhite); font-weight: 500; }
+
+  /* ---------- manifesto ---------- */
+  .manifesto {
+    background: var(--zinc); min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 6rem 2rem;
+  }
+  .manifesto p {
+    font-size: clamp(1.75rem, 4vw, 3rem); font-weight: 500; line-height: 1.2;
+    letter-spacing: -0.01em; max-width: 56rem; color: var(--offwhite);
+    opacity: 0; transform: translateY(0.75rem); transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+  }
+  .manifesto p.in { opacity: 1; transform: translateY(0); }
+  .manifesto p .dim { color: var(--secondary); font-weight: 400; }
+  .manifesto .rule {
+    height: 1px; background: rgba(255, 255, 255, 0.3);
+    width: 100%; max-width: 20rem; margin-top: 2.5rem;
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 500ms var(--ease) 150ms;
+  }
+  .manifesto .rule.in { transform: scaleX(1); }
+
+  /* ---------- live table ---------- */
+  .tablewrap { margin-top: 3rem; overflow-x: auto; border-top: 1px solid var(--line-light); }
+  table { border-collapse: collapse; width: 100%; font-size: 1rem; min-width: 48rem; }
+  th {
+    text-align: left; font-size: 0.75rem; color: var(--ink-secondary);
+    padding: 1rem 1rem 0.75rem 0; border-bottom: 1px solid var(--line-light);
+    font-weight: 500;
+  }
+  td { padding: 1rem 1rem 1rem 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); vertical-align: top; line-height: 1.55; }
+  td.step { font-weight: 500; font-size: 1.25rem; white-space: nowrap; }
+  td.block { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-secondary); }
+  td .hash { font-size: 0.8125rem; }
+  .readback { margin-top: 2rem; font-size: 1.125rem; border-left: 2px solid var(--ink); padding-left: 1.5rem; max-width: 48rem; }
+  .readback strong { font-weight: 500; }
+  .fineprint { margin-top: 2rem; color: var(--ink-secondary); font-size: 0.875rem; max-width: 48rem; }
+  .fineprint code { background: rgba(0, 0, 0, 0.06); padding: 0.1em 0.35em; }
+
+  /* ---------- verify ---------- */
+  .verify pre {
+    background: var(--black); color: var(--offwhite);
+    padding: 1.25rem 1.5rem; overflow-x: auto; font-size: 1rem; line-height: 1.7;
+    margin-top: 1.5rem; border: 1px solid var(--line-dark);
+  }
+  .verify pre code { font-size: 1em; }
+  .verify .note { margin-top: 1.5rem; color: var(--muted); font-size: 0.875rem; max-width: 42rem; }
+
+  /* ---------- limits ---------- */
+  .limits { list-style: none; margin-top: 3rem; counter-reset: limit; }
+  .limits li {
+    counter-increment: limit; border-top: 1px solid var(--line-light);
+    padding: 1.5rem 0; display: grid; grid-template-columns: 3rem 1fr; gap: 1.5rem;
+  }
+  .limits li::before {
+    content: "0" counter(limit);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.875rem; color: var(--ink-secondary); line-height: 1.6;
+  }
+  .limits li strong { font-weight: 500; display: block; margin-bottom: 0.5rem; }
+  .limits li p { color: var(--ink); max-width: 48rem; }
+  .limits li p code { background: rgba(0, 0, 0, 0.06); padding: 0.1em 0.35em; }
+
+  /* ---------- footer ---------- */
+  footer { background: var(--ghost); color: var(--ink); padding: 4rem 2rem 2rem; }
+  footer .big {
+    font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.04; font-weight: 500; letter-spacing: -0.02em;
+    border-bottom: 1px solid var(--ink); padding-bottom: 2rem;
+    display: block; text-decoration: none; color: var(--ink);
+  }
+  footer .big .dim { color: var(--ink); font-weight: 400; }
+  footer .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; margin-top: 2.5rem; }
+  footer .cols h4 { font-size: 0.875rem; color: var(--ink-secondary); font-weight: 500; margin-bottom: 0.75rem; }
+  footer .cols p, footer .cols a { font-size: 1rem; line-height: 1.6; color: var(--ink); }
+  footer .cols a { text-decoration: underline; text-underline-offset: 0.25rem; }
+  footer .cols .hash { font-size: 0.8125rem; word-break: break-all; }
+  footer .rights { margin-top: 2.5rem; font-size: 0.875rem; color: var(--ink-secondary); text-align: right; }
+
+  .reveal { opacity: 0; transform: translateY(0.75rem); transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .cards { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .problem-grid { grid-template-columns: 1fr; }
+    footer .cols { grid-template-columns: 1fr; }
+    .hashlist .row { grid-template-columns: 1fr; gap: 0.25rem; }
+    .limits li { grid-template-columns: 2.5rem 1fr; }
+  }
+  @media (max-width: 720px) {
+    nav ul {
+      display: none; position: fixed; inset: 0; background: var(--black);
+      flex-direction: column; justify-content: center; align-items: center; gap: 2rem;
+    }
+    nav ul.open { display: flex; }
+    nav ul a { font-size: 1.5rem; font-weight: 500; }
+    nav.menu-open { mix-blend-mode: normal; background: var(--black); }
+    nav.menu-open ul a { font-weight: 700; }
+    .menu-btn { display: block; z-index: 60; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+    .reveal, .manifesto p { opacity: 1; transform: none; }
+    .manifesto .rule { transform: scaleX(1); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#top">Seal a receipt</a>
+  <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <ul id="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#receipt">Receipt</a></li>
+    <li><a href="#confirmers">Confirmers</a></li>
+    <li><a href="#live">Live</a></li>
+    <li><a href="#verify">Verify</a></li>
+    <li><a href="#limits">Limits</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-grid">
+    <div>
+      <p class="kicker">QoreChain · Build Before Q-Day · Diana testnet · Chain 9800</p>
+      <h1>Seal a receipt<br><span class="dim">Verify it in 2040</span></h1>
+      <p class="lede"><strong>The confirmer is whoever brings the world in: a witness, or the evidence.</strong>
+      A business locks money in a block and names an operator, a person or an agent. The operator
+      spends only after a confirmer confirms the real event: a delivery arrived, a job was done,
+      a receipt was sealed. The confirmation is what opens the window.</p>
+      <div class="actions">
+        <a class="btn-primary" href="https://etvjay.github.io/seal/seal-test/">Open app</a>
+        <a class="link-quiet" href="#live">See the live receipts</a>
+      </div>
+    </div>
+    <div class="hero-preview">
+      <span class="tag">Sealed · Settled · Still checkable</span>
+      <p class="payload">“receipt: Ama fridge warranty 2026, Lagos”</p>
+      <dl>
+        <div class="row"><dt>ctHash</dt><dd class="hash">0x6f52f85b69412614adaa084ff0720e6d4a8ee6e574310808a0472e65c4a7b0c8</dd></div>
+        <div class="row"><dt>Sealed commitment</dt><dd class="hash">0x4888408c7d2c7f2383d6642a52c6353ad28173eec71cf7e78b87188c42015f07</dd></div>
+        <div class="row"><dt>sealedId</dt><dd class="hash">0x57fd4923f805edd9762145669ee916b293368f60c3cacb9af1fccae48fb0ab82</dd></div>
+      </dl>
+      <p class="note">Only the commitment is on-chain. The payload, the ciphertext and the keys never touch the chain.</p>
+    </div>
+  </div>
+</header>
+
+<section class="light" id="problem">
+  <div class="section-inner">
+    <span class="section-label">01 · The problem</span>
+    <h2 class="section-head reveal">Money moves<br><span class="dim">on a promise</span></h2>
+    <p class="body-copy reveal">A business hands money to an operator, a person or an agent, and the
+    operator is supposed to spend it on something real. A delivery. A job.
+    A warranty. The spend happens first. The proof, if it comes at all,
+    comes later. Nothing on-chain checks it.</p>
+    <div class="problem-grid">
+      <div class="problem-cell reveal">
+        <h3>The Window <span class="dim">· the lock</span></h3>
+        <p>A spending block with a budget, a per-recipient cap, and an operator mandate the owner can
+        revoke. The owner opens a spending window only with the confirmer's confirmation, and the
+        window closes when the key rotates. A replayed spend or a spend under the old key reverts
+        instead of landing.</p>
+      </div>
+      <div class="problem-cell reveal">
+        <h3>The Pocket <span class="dim">· the envelope</span></h3>
+        <p>What is being paid for stays private. Only the commitment hash and the seal id are stored for it; the sealed manifest settles at most once.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="light" id="features">
+  <div class="section-inner">
+    <span class="section-label">02 · Features</span>
+    <h2 class="section-head reveal">What it does<br><span class="dim">in plain terms</span></h2>
+    <div class="problem-grid">
+      <div class="problem-cell reveal">
+        <h3>Two keys open the window</h3>
+        <p>The owner creates the block. The confirmer, a third holder with a registered post-quantum key, confirms the event. The window opens only with that confirmation, and it closes when the key rotates.</p>
+      </div>
+      <div class="problem-cell reveal">
+        <h3>The payment stays sealed</h3>
+        <p>What is being paid for never goes on-chain. Only the commitment hash and the seal id are stored for it, and the sealed manifest settles at most once. A flipped byte fails the check.</p>
+      </div>
+      <div class="problem-cell reveal">
+        <h3>A receipt you can check later</h3>
+        <p>Anyone holding the receipt can recompute the commitment and compare it with what the chain recorded. The check proves the receipt is unaltered and was sealed then. It does not prove the claim inside it.</p>
+      </div>
+      <div class="problem-cell reveal">
+        <h3>Rotation restores spending</h3>
+        <p>When a key rotates, the old key stops working and the window closes. The confirmer signs a fresh confirmation and the owner reopens the window; spending resumes. The reserve is not locked by rotation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="how">
+  <div class="section-inner">
+    <span class="section-label">03 · How it works</span>
+    <h2 class="section-head reveal">Four steps<br><span class="dim">in order</span></h2>
+    <p class="body-copy reveal">The sequence the contract enforces.</p>
+    <div class="steps">
+      <article class="card reveal" tabindex="0">
+        <span class="num">01</span>
+        <h3>The owner creates a block</h3>
+        <p>The owner funds the block, names the operator and the recipient, seals the receipt, and sets the budget. The mandate is revocable.</p>
+      </article>
+      <article class="card reveal" tabindex="0">
+        <span class="num">02</span>
+        <h3>The confirmer confirms</h3>
+        <p>The confirmer signs the activation with a registered post-quantum key, and the owner opens the window on that confirmation. In use, the confirmer checks the real event first. The live run used a test wallet.</p>
+      </article>
+      <article class="card reveal" tabindex="0">
+        <span class="num">03</span>
+        <h3>The operator spends</h3>
+        <p>The operator spends up to the block's limits. Each spend is bound to the open window and the current epoch, so a replay reverts.</p>
+      </article>
+      <article class="card reveal" tabindex="0">
+        <span class="num">04</span>
+        <h3>The receipt settles</h3>
+        <p>The sealed receipt settles once, at most. The merchant is paid, the read-back shows the spend, and the receipt stays checkable.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="receipt">
+  <div class="section-inner">
+    <span class="section-label">04 · The receipt</span>
+    <h2 class="section-head reveal">One receipt<br><span class="dim">Sealed and settled</span></h2>
+    <div class="exhibit reveal">
+      <span class="tag">Sealed · Settled · Still checkable</span>
+      <p class="payload">“receipt: Ama fridge warranty 2026, Lagos”</p>
+      <p class="story">This receipt is a test, not a sale. The payload was written for the live run on
+      2 Dec 2026, sealed on-chain, and settled the same day. It stands in for the real
+      thing: a warranty receipt a trader seals so a customer can check it long after
+      the shop has closed. The run proves the mechanism. It proves nothing about a
+      fridge.</p>
+      <dl class="hashlist">
+        <div class="row"><dt>Payload</dt><dd><code>receipt: Ama fridge warranty 2026, Lagos</code></dd></div>
+        <div class="row"><dt>ctHash</dt><dd class="hash">0x6f52f85b69412614adaa084ff0720e6d4a8ee6e574310808a0472e65c4a7b0c8</dd></div>
+        <div class="row"><dt>Sealed commitment</dt><dd class="hash">0x4888408c7d2c7f2383d6642a52c6353ad28173eec71cf7e78b87188c42015f07</dd></div>
+        <div class="row"><dt>sealedId</dt><dd class="hash">0x57fd4923f805edd9762145669ee916b293368f60c3cacb9af1fccae48fb0ab82</dd></div>
+        <div class="row"><dt>blockId</dt><dd class="hash">0x1d5001547e6d559a7d54046eb14237fc212fa7fdd5ef73f8193e57bbf67f4389</dd></div>
+        <div class="row"><dt>Contract</dt><dd class="hash">0xae1896384be019c697cdc4d5b1d5569c642a2e57</dd></div>
+      </dl>
+      <p class="note">Only the commitment is on-chain. The payload, the ciphertext and the keys
+      never touch the chain. A flipped byte fails the commitment check, so the refusal is a
+      commitment mismatch, never a claim about decryption on-chain.</p>
+    </div>
+  </div>
+</section>
+
+<section class="light" id="confirmers">
+  <div class="section-inner">
+    <span class="section-label">05 · Three confirmers, one product</span>
+    <h2 class="section-head reveal">Three ways<br><span class="dim">to confirm</span></h2>
+    <p class="body-copy reveal">The same contract and the same activation. What changes is who confirms, and what they bring.</p>
+    <div class="cards">
+      <article class="card reveal" tabindex="0">
+        <span class="num">01</span>
+        <span class="kind">A person who saw it happen</span>
+        <h3>The Witness</h3>
+        <p>A supervisor on site confirms the delivery arrived and the job was done. The confirmation rests on the person, who must be reachable at activation time. The live runs used a test wallet holding a registered confirmer key. No person has confirmed through this contract yet.</p>
+      </article>
+      <article class="card reveal" tabindex="0">
+        <span class="num">02</span>
+        <span class="kind">A proof that it happened</span>
+        <h3>The Evidence</h3>
+        <p>A sealed receipt releases a payment. The confirmer brings the evidence, here the sealed receipt above, and the chain checks the commitment. <strong>Anyone holding the receipt can check it matches, later, without asking the issuer.</strong> The settlement in the table below is this model, run live. The check proves the receipt is unaltered. It does not prove the claim inside it.</p>
+      </article>
+      <article class="card reveal" tabindex="0">
+        <span class="num">03</span>
+        <span class="kind">An agent that verified it</span>
+        <h3>The Checker</h3>
+        <p>An agent checks a shipment's tracking status, and the spend follows the result. The check is named here so a judge can ask for it: the tracking status lookup for the shipment, nothing more. <strong>This model has never run.</strong> No agent has checked a real shipment through this contract.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="manifesto">
+  <p id="manifesto-text">The confirmer is whoever <span class="dim">brings the world in</span>: a witness, or the evidence</p>
+  <div class="rule" id="manifesto-rule"></div>
+</div>
+
+<section class="light" id="live">
+  <div class="section-inner">
+    <span class="section-label">06 · Live receipts · Redeem after revoke · 2 Dec 2026</span>
+    <h2 class="section-head reveal">Run live<br><span class="dim">on Diana</span></h2>
+    <p class="body-copy reveal">Run live on diana against the deployed contract. Budget 1000 wei, threshold 100 wei,
+    50 wei per settlement. The revert checks were simulations against the live contract, not
+    transactions sent. The state-changing steps carry their transaction hashes below.</p>
+    <div class="tablewrap reveal">
+      <table>
+        <tr><th>Step</th><th>What happened</th><th>Block</th><th>Transaction</th></tr>
+        <tr><td class="step">R1</td><td>Block created (budget 1000), recipient added, receipt manifest sealed</td><td class="block">11131165</td><td class="hash">0xbd14a5e793d88ba1355dd470d4449362cea66e56b73506c8adf2532abedb1617</td></tr>
+        <tr><td class="step">R2</td><td>Window activated, epoch 1 (confirmer's ML-DSA-87 signature verified on-chain)</td><td class="block">11131170</td><td class="hash">0xcd30c3596ef38cb06fa065d7eabdb3413116869dc1bc1647a4d5262b659670bf</td></tr>
+        <tr><td class="step">R3</td><td>Sealed receipt settled, 50 wei to the merchant<br><span class="hash">0x19a6d4432a10af833cfe31ecec19747c5afb4de2504ea70f7f7c0402afc6fc2e</span></td><td class="block">11131171</td><td class="hash">0x60d01271368d43c52edf741d5cb1b0d3b18334b1a7710066b238009aaa6805c2</td></tr>
+        <tr><td class="step">R4</td><td>Key rotated; re-settling the same sealedId reverts <code>SealedAlreadySettled</code>; a fresh spend under the old epoch reverts <code>EpochConsumed</code></td><td class="block">11131172</td><td class="hash">0x782f3a6d638d5b07cc84251be81a57cfacdaccb0020b026672d52e985b4b30f1</td></tr>
+        <tr><td class="step">R5</td><td>Re-proof opens a new window (epoch 3); spending resumes; the reserve is not locked by rotation</td><td class="block">11131174</td><td class="hash">0x16338e272d58cf3aa105d835e146d057e19c1c059553a9e041b6ca7a46a6870f</td></tr>
+        <tr><td class="step">R5b</td><td>Second spend, 50 wei<br><span class="hash">0xa37047802367884c18fb3d1811e7b737a2b59606a1feb3df1811cc24e4b618b8</span></td><td class="block">11131175</td><td class="hash">0x327d5e759966829911699deea4667ebccba89ab2116d8e1be517ca47d8981581</td></tr>
+        <tr><td class="step">R6</td><td>Mandate revoked; re-settling the same sealedId reverts <code>SealedAlreadySettled</code>; fresh spend and new activation revert <code>BlockRevoked</code></td><td class="block">11131177</td><td class="hash">0xb419d9fa1d1d5e406c984c3d1ced20dff058babf6015699565f0f495eb87ab19</td></tr>
+      </table>
+    </div>
+
+    <p class="readback reveal"><strong>Read-back after the run:</strong> spent <strong>100 wei</strong>,
+    epochConsumed 3, windowEpoch 3, revoked <strong>true</strong>, sealed settled
+    <strong>true</strong>, merchant received +100 wei. Revocation is a stop, not a
+    rollback: the settled payment stands, and no new spend happens.</p>
+  </div>
+</section>
+
+<section class="dark verify" id="verify">
+  <div class="section-inner">
+    <span class="section-label">07 · Verify it yourself</span>
+    <h2 class="section-head reveal">No key<br><span class="dim">No spend</span></h2>
+    <p class="body-copy reveal">Recompute the commitment from the payload and check the live chain state:</p>
+    <pre class="reveal"><code>npx tsx scripts/verify-receipt.ts
+make probe</code></pre>
+    <p class="note reveal">Live state was checked on 2026-12-02. Diana is re-genesised without notice,
+    so a failed probe means the snapshot is gone, not that the submission is broken.</p>
+  </div>
+</section>
+
+<section class="light" id="limits">
+  <div class="section-inner">
+    <span class="section-label">08 · Honesty limits</span>
+    <h2 class="section-head reveal">What it<br><span class="dim">does not claim</span></h2>
+    <ol class="limits">
+      <li class="reveal"><p><strong>No reclaim path after mandate revocation.</strong>
+      900 wei for this block, 2,750 wei total across all blocks, sits locked in the
+      contract; the settled payment stands.</p></li>
+      <li class="reveal"><p><strong>Decryption checked locally only.</strong> The commitment and the at-most-once
+      settlement ran live; the decryption path was checked only in the local mirror.</p></li>
+      <li class="reveal"><p><strong>The Checker names exactly what it would check.</strong> The tracking status lookup
+      for the shipment, nothing more.</p></li>
+      <li class="reveal"><p><strong>Live state is a snapshot of 2 Dec 2026.</strong> Diana re-genesis can invalidate
+      it.</p></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <a class="big" href="#verify">Verify it<br><span class="dim">in 2040</span></a>
+  <div class="cols">
+    <div>
+      <h4>Verify</h4>
+      <p><code>npx tsx scripts/verify-receipt.ts</code><br><code>make probe</code></p>
+    </div>
+    <div>
+      <h4>Contract</h4>
+      <p><span class="hash mono">0xae1896384be019c697cdc4d5b1d5569c642a2e57</span><br>diana 9800<br>Runtime keccak256<br><span class="hash mono">0xb4d549a592bffc72312d5eefc7df912c73670fd2417032ec95c6ec35b13d87f7</span></p>
+    </div>
+    <div>
+      <h4>Code</h4>
+      <p><a href="https://github.com/etvjay/seal">github.com/etvjay/seal</a></p>
+    </div>
+  </div>
+  <p class="rights">© 2026 · Seal a receipt. Verify it in 2040.</p>
+</footer>
+
+<script>
+(function () {
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Mobile menu */
+  var btn = document.querySelector(".menu-btn");
+  var nav = document.querySelector("nav");
+  var links = document.getElementById("nav-links");
+  btn.addEventListener("click", function () {
+    var open = links.classList.toggle("open");
+    btn.classList.toggle("open", open);
+    nav.classList.toggle("menu-open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  links.addEventListener("click", function (e) {
+    if (e.target.tagName === "A") {
+      links.classList.remove("open");
+      btn.classList.remove("open");
+      nav.classList.remove("menu-open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  /* Reveal on scroll + manifesto line */
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".reveal, #manifesto-text, #manifesto-rule").forEach(function (el) {
+    io.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

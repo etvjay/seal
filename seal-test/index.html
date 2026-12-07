@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Seal Test - QoreChain Diana Testnet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a09; --panel:#121210; --panel2:#171716; --ink:#f2efe6; --muted:#a8a39a; --faint:#6f6b63;
+  --line:#2b2b28; --line2:#3a3a36; --red:#e5484d; --red-bg:#2a1214; --ok:#c8c2b4; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+button,input,textarea,select{font:inherit}
+button{min-height:44px;padding:10px 16px;border:1px solid var(--ink);background:var(--ink);color:#0a0a09;font-weight:700;cursor:pointer;border-radius:0;letter-spacing:.02em}
+button.secondary{background:transparent;color:var(--ink);border-color:var(--line2)}
+button.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button.danger{border-color:var(--red);color:var(--red);background:transparent}
+input,textarea{width:100%;background:#0d0d0c;border:1px solid var(--line2);color:var(--ink);padding:11px 12px;border-radius:0;min-height:44px}
+label{font-size:.82rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.mono{font-family:var(--mono);font-size:.78rem;word-break:break-all;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 64px}
+.topbar{border-bottom:1px solid var(--line);padding:14px 0;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.topbar b{letter-spacing:.14em;font-size:.82rem} .topbar span{color:var(--muted);font-size:.82rem}
+.hero{padding:36px 0 8px} .hero h1{font-size:clamp(2.2rem,6vw,4.2rem);line-height:.95;margin:0;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+.hero p{color:var(--muted);max-width:680px;font-size:1.05rem;margin:16px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:28px 0}
+.fact{background:var(--panel);padding:16px} .fact dt{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)} .fact dd{margin:6px 0 0;font-weight:600}
+section{margin-top:44px} h2{font-size:1.55rem;margin:0 0 6px;letter-spacing:-.01em} h3{margin:0 0 8px;font-size:1.05rem}
+.sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+.panel{border:1px solid var(--line);background:var(--panel);padding:20px}
+.connect{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.dot{width:10px;height:10px;background:var(--faint);display:inline-block;margin-right:8px} .dot.on{background:var(--ink)} .dot.bad{background:var(--red)}
+.steps{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+.step{background:var(--panel);padding:18px 20px;display:grid;grid-template-columns:52px 1fr auto;gap:16px;align-items:start}
+.num{font-family:Archivo Narrow,Archivo,sans-serif;font-size:1.9rem;font-weight:600;line-height:1;border:1px solid var(--line2);text-align:center;padding:8px 0}
+.step p{color:var(--muted);margin:4px 0 0;font-size:.94rem} .step .out{margin-top:10px;display:none} .step.done .out{display:block}
+.badge{display:inline-block;border:1px solid var(--line2);padding:3px 8px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.badge.revoked{border-color:var(--red);color:var(--red)} .badge.fail{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lane{border:1px solid var(--line);background:var(--panel);padding:20px} .lane p{color:var(--muted);font-size:.94rem}
+table{width:100%;border-collapse:collapse;font-size:.86rem} th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top} th{color:var(--faint);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.run{border:1px solid var(--line);background:var(--panel);padding:16px;margin-bottom:10px}
+details{border:1px solid var(--line);background:var(--panel);margin-bottom:12px} summary{padding:16px 20px;cursor:pointer;font-weight:700;min-height:44px} details .inner{padding:0 20px 18px;overflow:hidden} table{table-layout:fixed} td,th{word-break:break-word;overflow-wrap:anywhere} td.mono{word-break:break-all}
+.limits{border-left:3px solid var(--ink);padding-left:16px} .limits li{margin-bottom:10px;color:var(--muted)} .limits strong{color:var(--ink)}
+.note{border:1px solid var(--line2);padding:14px 16px;color:var(--muted);font-size:.92rem;background:var(--panel2)}
+.log{background:#080807;border:1px solid var(--line);padding:14px;font-family:var(--mono);font-size:.78rem;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;color:var(--muted)}
+.empty{color:var(--faint);border:1px dashed var(--line2);padding:18px;text-align:center}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;color:var(--faint);font-size:.85rem;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.step{grid-template-columns:44px 1fr}.step button{grid-column:2;width:100%}.hero{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><b>SEAL TEST</b><span>QoreChain Diana testnet only &nbsp;·&nbsp; Chain 9800 &nbsp;·&nbsp; Static page, no server</span><span id="liveBlock">RPC: checking…</span></div>
+
+  <div class="hero">
+    <h1>Test it on<br>this page.</h1>
+    <p>Run the Seal contract loop yourself with QoreX. Create a funded block, seal a payload, verify it live on chain, rotate, and revoke. The full loop below adds activation, spend, and settlement with browser test keys.</p>
+  </div>
+
+  <dl class="facts">
+    <div class="fact"><dt>Network</dt><dd>qorechain-diana</dd></div>
+    <div class="fact"><dt>Contract</dt><dd class="mono" style="font-weight:400">0xae1896384be019c697cdc4d5b1d5569c642a2e57</dd></div>
+    <div class="fact"><dt>EVM RPC</dt><dd class="mono" style="font-weight:400">https://evm-testnet.qore.host</dd></div>
+    <div class="fact"><dt>REST</dt><dd class="mono" style="font-weight:400">https://api-testnet.qore.host</dd></div>
+  </dl>
+
+  <!-- CONNECT -->
+  <section id="connect">
+    <div class="panel connect">
+      <div><h3 style="margin:0"><span class="dot" id="qdot"></span><span id="qstatus">QoreX not detected</span></h3>
+      <p style="color:var(--muted);margin:6px 0 0;font-size:.92rem" id="qaddr">Step 1 — connect QoreX. Every step below needs it. Connect with QoreX to send transactions and pay gas. Discovery uses window.qorex.evm (QoreX dApp browser) or window.qorex, and the EIP-6963 announcement with rdns network.qore.qorex.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="btnConnect">Connect QoreX</button><button class="secondary" id="btnProbe">Probe chain</button></div>
+    </div>
+    <div class="log" id="mainLog" style="margin-top:12px">Ready. No keys are stored by this page. Run history is saved in localStorage in your own browser only.</div>
+  </section>
+
+  <!-- SIX STEP BENCH -->
+  <section id="bench">
+    <h2>Six-step bench</h2>
+    <p class="sub">Owner steps only. Only ctHash and sealedId go on chain when you seal. The payload itself stays in your browser.</p>
+    <div class="grid2" style="margin-bottom:16px">
+      <div><label for="recipient">Recipient / merchant address</label><input id="recipient" value="0x10C33AE8fa2298feE86125430B5ba2a39EeCe783" autocomplete="off"></div>
+      <div><label for="payload">Payload to seal</label><input id="payload" value="receipt: test payload, Seal Test bench" autocomplete="off"></div>
+      <div><label for="benchOperator">Operator address (must differ from the owner)</label><input id="benchOperator" value="0x11bF9347dD4cF6492Ae17414545ED16f96526B32" autocomplete="off"></div>
+      <div><label>Chain code</label><p style="margin:0;color:var(--muted);font-size:.9rem" id="evmState">viem bundle (assets/seal-evm.js) loads on first use. Every bench step sends a real transaction through QoreX or reads the contract live. Connect QoreX before step 1.</p></div>
+    </div>
+    <div class="steps" id="benchSteps">
+      <div class="step" data-step="1"><div class="num">1</div><div><h3>Create a funded block</h3><p>Budget 1000 wei, threshold 100 wei. Creates the block on HybridActivationWindow.</p><div class="out mono" data-out></div></div><button data-run="1">Run step 1</button></div>
+      <div class="step" data-step="2"><div class="num">2</div><div><h3>Add a recipient</h3><p>Merchant cap 400 wei. The recipient is added to the block you just created.</p><div class="out mono" data-out></div></div><button data-run="2" disabled>Run step 2</button></div>
+      <div class="step" data-step="3"><div class="num">3</div><div><h3>Seal a payload</h3><p>Computes ctHash and sealedId locally. Only those two values go on chain.</p><div class="out mono" data-out></div></div><button data-run="3" disabled>Run step 3</button></div>
+      <div class="step" data-step="4"><div class="num">4</div><div><h3>Read back and verify live</h3><p>Reads the seal back from the contract and recomputes ctHash and sealedId for comparison.</p><div class="out mono" data-out></div></div><button data-run="4" disabled>Run step 4</button></div>
+      <div class="step" data-step="5"><div class="num">5</div><div><h3>Rotate the key</h3><p>Rotates the block key. The old epoch is consumed and cannot be replayed.</p><div class="out mono" data-out></div></div><button data-run="5" disabled>Run step 5</button></div>
+      <div class="step" data-step="6"><div class="num">6</div><div><h3>Revoke the mandate</h3><p>Stops the block. Revocation is a stop, not a rollback. See the limit below.</p><div class="out mono" data-out></div></div><button data-run="6" disabled>Run step 6</button></div>
+    </div>
+    <p class="note" style="margin-top:14px">Limit: window activation and settlement are not in this bench. They need the confirmer raw ML-DSA-87 digest signature, which QoreX will not produce for a website: domain-bound signing only, no blind signing. That is why the full loop below uses browser test keys.</p>
+  </section>
+
+  <!-- FULL LOOP -->
+  <section id="fullloop">
+    <h2>Full loop, test confirmer (browser key)</h2>
+    <p class="sub">L1 to L9: create block, add recipient, seal, activate, spend, settle, rotate plus re-proof, revoke. Two session-only browser test keys are generated when you start: a Test confirmer key and a Test operator key. The contract forbids owner equals operator and confirmer equals owner or operator, so all three holders stay separate.</p>
+    <div class="panel">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+        <div><span class="badge" id="pqcBadge">ML-DSA-87 code not loaded</span> <span class="badge" id="keyBadge">No test keys in session</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="btnStartLoop">Start: load PQC and generate keys</button><button class="danger" id="btnForget" disabled>Forget test keys</button></div>
+      </div>
+      <p style="color:var(--muted);font-size:.92rem">The ML-DSA-87 code ships as a lazy bundle, assets/seal-pqc.js (6.0 MB, @qorechain/sdk plus @qorechain/pqc), loaded only when you click Start, never on first paint. The EVM code (viem) ships as assets/seal-evm.js and loads on first use. Start generates a fresh secp256k1 key and a fresh ML-DSA-87 keypair for each test key. Fund both test keys from QoreX, then register both ML-DSA-87 keys on chain with proof of possession and open a scoped EVM window for each (17280 blocks, target: this contract only). Registration and window opening are native transactions broadcast via EthNativeSigner over a StargateClient transport, with a manually built UnifiedAccount. The confirmer produces the activation signatures live in the session; the operator key signs its own spend and settle transactions. Amounts: budget 1000 wei, threshold 100 wei, spend 50 wei, settle 50 wei, merchant cap 400 wei. Epoch and nonce are read from the contract at each step, never hardcoded. Revert checks are real read-only simulations (simulateContract), never sent transactions.</p>
+      <p style="color:var(--muted);font-size:.92rem">Keys live in session memory only: never localStorage, never IndexedDB, never server-side, never in a repo, never in logs. A reload loses the keys by design.</p>
+      <div id="keyInfo" class="mono" style="display:none;border-top:1px solid var(--line);padding-top:12px"></div>
+      <ol id="loopSteps" style="margin:18px 0 0;padding-left:20px;color:var(--muted)">
+        <li data-l="1">L1 Create block (1000 wei)</li><li data-l="2">L2 Add recipient (cap 400 wei)</li><li data-l="3">L3 Seal payload</li>
+        <li data-l="4">L4 Activate window (confirmer ML-DSA-87 signature, epoch read live)</li><li data-l="5">L5 Spend 50 wei (operator, nonce read live)</li>
+        <li data-l="6">L6 Settle sealed payload 50 wei (confirmer signature)</li><li data-l="7">L7 Rotate key</li>
+        <li data-l="8">L8 Re-proof with new key and spend again</li><li data-l="9">L9 Revoke mandate <span class="badge revoked">ends revoked</span></li>
+      </ol>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="secondary" id="btnFund" disabled>Fund test keys from QoreX (2 QOR each)</button><button class="secondary" id="btnSetup" disabled>Register test keys and open scoped windows</button></div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button id="btnNextLoop" disabled>Run next loop step</button><button class="secondary" id="btnSimReverts" disabled>Run revert simulations</button></div>
+      <div class="log" id="loopLog" style="margin-top:14px">Full loop idle. Click Start to load the PQC chunk and generate session keys.</div>
+    </div>
+  </section>
+
+  <!-- CONFIRMER LANES -->
+  <section id="lanes">
+    <h2>Three confirmer lanes</h2>
+    <p class="sub">A confirmer is whoever brings trusted real-world information into the system: a person who saw it happen, or evidence proving it happened.</p>
+    <div class="grid3">
+      <article class="lane"><span class="badge">Witness</span><h3 style="margin-top:12px">A person who saw it</h3><p>Calls probeKeyStatus on the contract live for the connected wallet and decodes registered and possessionProven. The third-holder rule is enforced by the contract at activation: the confirmer cannot be the owner or the operator.</p><p><strong style="color:var(--ink)">Status:</strong> live probe built. No person has confirmed a real event yet.</p><button class="secondary" data-lane="witness">Probe wallet</button><div class="mono" data-lane-out style="margin-top:10px"></div></article>
+      <article class="lane"><span class="badge">Evidence</span><h3 style="margin-top:12px">A receipt that proves it</h3><p>Reads the recorded seal back live with getSealed and compares the stored ctHash and blockId with the values in the recorded run below.</p><p><strong style="color:var(--ink)">Status:</strong> verified live on 2 December 2026. The recorded receipt is a test payload.</p><button class="secondary" data-lane="evidence">Verify recorded seal</button><div class="mono" data-lane-out style="margin-top:10px"></div></article>
+      <article class="lane"><span class="badge fail">Checker</span><h3 style="margin-top:12px">An agent that checks</h3><p>An automated checker would recompute and compare without holding funds.</p><p><strong style="color:var(--ink)">Status:</strong> never run by an agent.</p><button class="secondary" disabled>No run available</button></article>
+    </div>
+  </section>
+
+  <!-- RECORDED RUNS -->
+  <section id="recorded">
+    <h2>Recorded live runs: 2 December 2026</h2>
+    <p class="sub">Replay only. Values taken verbatim from deployments/9800.json and EVIDENCE-E2E-2026-12-02.md. Revert checks in these runs were simulations, not sent transactions.</p>
+
+    <details open><summary>Evidence E2E: fresh confirmer, full lifecycle (14 PASS, 0 FAIL)</summary><div class="inner">
+      <p class="mono">Run: 2026-12-02T21:51:55Z to 21:52:30Z<br>Confirmer EVM: 0x563458038E3309CB0D83f05D749a402569aa287d<br>Confirmer qor1: qor12c69squwxvyukrvr7pwhfxjqy45652raqh54rr<br>Operator: 0x11bF9347dD4cF6492Ae17414545ED16f96526B32 &nbsp; Merchant: 0x10C33AE8fa2298feE86125430B5ba2a39EeCe783<br>Block: 0xe01422b209b95c2336338170b41b34a6a149471612a53b3b12c9eb73cb55e390<br>Sealed: 0x817551c201bc90cea5abd2b695a6a72166bad76f726e52a58a196947546a8767<br>ctHash: 0xd78ad5191c6ac71247e567d4e8c1cb972a94c4d5a1612be7b1150c99eb400cc3<br>Payload: receipt: evidence confirmer e2e, 2 Dec 2026, Lagos<br>Readback: budget 1000, spent 150, epochConsumed 3, windowEpoch 3, revoked true, sealed settled true, merchant +150 wei</p>
+      <table><tr><th>Step</th><th>Event</th><th>Block</th><th>Transaction</th></tr>
+      <tr><td>S1</td><td>Fund confirmer 5 QOR</td><td>11169574</td><td class="mono">DC51FE860DF5856F82D93ED5C1005065722677542A29082F8ADE9E9157338AD2</td></tr>
+      <tr><td>S2</td><td>RegisterPQCKey, proof of possession</td><td>11169577</td><td class="mono">3D0BA4A8BB3E717791BD3549594E0F6BE4E833CB728B0B30E9F89B1F9ADB738A</td></tr>
+      <tr><td>S3</td><td>OpenEvmWindow (scoped)</td><td>11169580</td><td class="mono">F9AE2FE13C771BC4C34D430A5A3AC3D479CCE80A687AB45CC559C61829754DC9</td></tr>
+      <tr><td>E1</td><td>BlockCreated</td><td>11169584</td><td class="mono">0xc7b15f45c6a8b8ef0baa4fd30489a93b7ffc7a977f0c44d037944ba0ab0b7dc2</td></tr>
+      <tr><td>E1</td><td>RecipientAdded</td><td>11169585</td><td class="mono">0x2cf475e0f0a35aec2824e6349a270679d5e617245fddc5f36871ab500a65fb5f</td></tr>
+      <tr><td>E1</td><td>ManifestSealed</td><td>11169586</td><td class="mono">0x9882fbd0146f7b60fdd99d009e2c2228e137b3ed3c963133ce8c0e2232ae1cbb</td></tr>
+      <tr><td>E2</td><td>WindowActivated</td><td>11169588</td><td class="mono">0x9f5c4109de4c78f4fde1f2d54a57532f8138ca9b0656f52a6c0d0b5743d1b5f2</td></tr>
+      <tr><td>E3</td><td>Spent 50 wei</td><td>11169589</td><td class="mono">0xd9d946ce55753a8b3d7f73ba0e740bfb022cd2b3004d4ff3a31801eb5f152c1d</td></tr>
+      <tr><td>E4</td><td>SealedSettled 50 wei</td><td>11169590</td><td class="mono">0x4edd98890cd39748e7197e9f7664ad269678182777029aef7b9bd3b8c06b189d</td></tr>
+      <tr><td>E5</td><td>PqcKeyRotated</td><td>11169592</td><td class="mono">71FE9DAF1A34484EB8AB343C8010D7A73A74140DB1BC8777B1A0B428A06ECA12</td></tr>
+      <tr><td>E5</td><td>KeyRotated</td><td>11169594</td><td class="mono">0x445e2d1ea80c58342cb3eabb83615281dac020a59e346bfa860cd7c10dd05ef3</td></tr>
+      <tr><td>E6</td><td>WindowActivated (re-proof)</td><td>11169596</td><td class="mono">0x7b4c18d0b5a19fc88acc057a320a41cfa7da9bdfedc7b9c06b14f97f9324cf29</td></tr>
+      <tr><td>E6</td><td>Spent 50 wei</td><td>11169597</td><td class="mono">0xe8ac1cb10c07067aa5ee790946c9dbb6e766203ec34cfd27f4ea25ac8c51c0b1</td></tr>
+      <tr><td>E7</td><td>MandateRevoked</td><td>11169598</td><td class="mono">0x0739bfea6f1a525f257ed26b1616973bcbc9eddc18b7927d9d723c59b19f8173</td></tr></table>
+    </div></details>
+
+    <details><summary>Redeem after revoke (RAR/BLOCK/2)</summary><div class="inner">
+      <p class="mono">Block: 0x1d5001547e6d559a7d54046eb14237fc212fa7fdd5ef73f8193e57bbf67f4389<br>Sealed: 0x57fd4923f805edd9762145669ee916b293368f60c3cacb9af1fccae48fb0ab82<br>Payload: receipt: Ama fridge warranty 2026, Lagos<br>Readback: budget 1000, spent 100, epochConsumed 3, windowEpoch 3, revoked true, this block unspent 900 wei trapped</p>
+      <table><tr><th>Step</th><th>Event</th><th>Block</th><th>Transaction</th></tr>
+      <tr><td>R1</td><td>BlockCreated</td><td>11131165</td><td class="mono">0xbd14a5e793d88ba1355dd470d4449362cea66e56b73506c8adf2532abedb1617</td></tr>
+      <tr><td>R2</td><td>WindowActivated</td><td>11131170</td><td class="mono">0xcd30c3596ef38cb06fa065d7eabdb3413116869dc1bc1647a4d5262b659670bf</td></tr>
+      <tr><td>R3</td><td>SealedSettled</td><td>11131171</td><td class="mono">0x60d01271368d43c52edf741d5cb1b0d3b18334b1a7710066b238009aaa6805c2</td></tr>
+      <tr><td>R4</td><td>KeyRotated</td><td>11131172</td><td class="mono">0x782f3a6d638d5b07cc84251be81a57cfacdaccb0020b026672d52e985b4b30f1</td></tr>
+      <tr><td>R5</td><td>WindowActivated (re-proof)</td><td>11131174</td><td class="mono">0x16338e272d58cf3aa105d835e146d057e19c1c059553a9e041b6ca7a46a6870f</td></tr>
+      <tr><td>R5b</td><td>Spent 50 wei</td><td>11131175</td><td class="mono">0x327d5e759966829911699deea4667ebccba89ab2116d8e1be517ca47d8981581</td></tr>
+      <tr><td>R6</td><td>MandateRevoked</td><td>11131177</td><td class="mono">0xb419d9fa1d1d5e406c984c3d1ced20dff058babf6015699565f0f495eb87ab19</td></tr></table>
+    </div></details>
+
+    <details><summary>Falsification run</summary><div class="inner">
+      <p class="mono">Block: 0xf068f04f413e5825be438b82b552bb3cfe04f595b97b182e79dd02e8ccb92781<br>Sealed: 0x1f114f5959f4906e3feb02901d188ed46c223d9c617302f51077bcfb47c60bb7<br>Readback: budget 1000, spent 100, epochConsumed 3, windowEpoch 3<br>Refusals observed live: replay reverts Replay(), rotation replay reverts EpochConsumed(), copied-key spend reverts PossessionNotProven(). Reverted transactions emit no hash.</p>
+      <table><tr><th>Event</th><th>Block</th><th>Transaction</th></tr>
+      <tr><td>BlockCreated</td><td>11127874</td><td class="mono">0x774ea839642c7d238d8c9cda1abdccdcc844956c94224175e9683b5e29822f26</td></tr>
+      <tr><td>ManifestSealed</td><td>11127877</td><td class="mono">0x34ea3f7f3ad5f63bd661087564aa1d4526bd913e443fad08de46f67a6951ddc9</td></tr>
+      <tr><td>WindowActivated</td><td>11127879</td><td class="mono">0xe0801a0c3691a5065cdef8c480dda613d05f8db39d39537d9c773fcb07f0089b</td></tr>
+      <tr><td>Spent</td><td>11127881</td><td class="mono">0x605400abc4806cacdd7660a414a9c663ffeb46039d7d896128869519ad9a4844</td></tr>
+      <tr><td>KeyRotated</td><td>11127882</td><td class="mono">0x9acadd6efee1eaa13426d14b7a0828b909500d232da5f6b0549c57a200039ab4</td></tr>
+      <tr><td>WindowActivated (re-proof)</td><td>11127884</td><td class="mono">0xb7c929ce836ea51955651ba4350e3d370bb0682a9f25f19ecdb1b9914e7fe318</td></tr>
+      <tr><td>Spent after re-proof</td><td>11127885</td><td class="mono">0x331b81e0718d2b89388141d58c4ae36ab2583b84ae5a1fed78e0692de5553bda</td></tr></table>
+      <p class="mono" style="margin-top:12px">Deploy: 0xa6e27a4d5638e688e03ec88b6d6c75c9918565cc2c462f035d3152fae8753a14 at block 11127860, 2026-12-02T04:55:14Z<br>Contract runtime: 8537 bytes, keccak256 0xb4d549a592bffc72312d5eefc7df912c73670fd2417032ec95c6ec35b13d87f7</p>
+    </div></details>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="history">
+    <h2>Your test runs</h2><p class="sub">Saved in localStorage in this browser only. Saved incrementally after every completed step, so partial runs are recorded with the step reached. Nothing is sent to a server.</p>
+    <div id="myRuns"></div>
+    <h2 style="margin-top:32px">Confirmer tests on record</h2><p class="sub">Confirmer lane and full-loop attempts from this browser.</p>
+    <div id="confRuns"></div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="ghost" id="btnClearHistory">Clear local history</button><button class="ghost" id="btnExport">Download history (JSON)</button></div>
+  </section>
+
+  <!-- LIMITS -->
+  <section id="limits"><h2>Honest limits</h2><ul class="limits">
+    <li><strong>QoreX cannot sign activation or settlement for a website.</strong> It needs the confirmer raw ML-DSA-87 digest signature. QoreX offers domain-bound signing only, no blind signing. The full loop uses browser test keys for that reason.</li>
+    <li><strong>After revokeMandate the owner unspent reserve is trapped.</strong> The contract has no withdraw, refund, reclaim, or close-block function, so revocation is a stop, not a rollback.</li>
+    <li><strong>The confirmer in every recorded live run was a test wallet.</strong> The three confirmer models were never tested against a real wallet, agent, or event.</li>
+    <li><strong>Precompile checks fail closed.</strong> pqcKeyStatus selector 0x850dfe51 and pqcVerify selector 0xf52bde0a. All four key-status values are decoded and the gate is registered AND possessionProven. A call to an inactive precompile returns empty data, not a revert, so empty data is treated as failure.</li>
+  </ul></section>
+
+  <footer><span>Seal Test · Diana testnet only · Never mainnet · Contract is never redeployed from this page</span><span>Target: etvjay.github.io/seal/seal-test/</span></footer>
+</div>
+
+<script>
+var RPC='https://evm-testnet.qore.host', REST='https://api-testnet.qore.host', NATIVE_RPC='https://rpc-testnet.qore.host', CONTRACT='0xae1896384be019c697cdc4d5b1d5569c642a2e57', CHAIN_ID_STR='qorechain-diana', EVM_CHAIN_ID=9800;
+var ZERO_ADDR='0x0000000000000000000000000000000000000000';
+var REC_SEALED='0x817551c201bc90cea5abd2b695a6a72166bad76f726e52a58a196947546a8767', REC_CTHASH='0xd78ad5191c6ac71247e567d4e8c1cb972a94c4d5a1612be7b1150c99eb400cc3', REC_BLOCK='0xe01422b209b95c2336338170b41b34a6a149471612a53b3b12c9eb73cb55e390';
+var ABI=[
+{type:'function',name:'createBlock',stateMutability:'payable',inputs:[{name:'blockId',type:'bytes32'},{name:'operator',type:'address'},{name:'budget',type:'uint256'},{name:'approvalThreshold',type:'uint256'},{name:'deadline',type:'uint256'},{name:'policyHash',type:'bytes32'}],outputs:[]},
+{type:'function',name:'addRecipient',stateMutability:'nonpayable',inputs:[{name:'blockId',type:'bytes32'},{name:'recipient',type:'address'},{name:'cap',type:'uint256'}],outputs:[]},
+{type:'function',name:'sealManifest',stateMutability:'nonpayable',inputs:[{name:'sealedId',type:'bytes32'},{name:'blockId',type:'bytes32'},{name:'ctHash',type:'bytes32'}],outputs:[]},
+{type:'function',name:'activateWindow',stateMutability:'nonpayable',inputs:[{name:'blockId',type:'bytes32'},{name:'confirmer',type:'address'},{name:'pubkey',type:'bytes'},{name:'signature',type:'bytes'},{name:'windowSeconds',type:'uint256'},{name:'nonce',type:'uint256'}],outputs:[]},
+{type:'function',name:'spend',stateMutability:'nonpayable',inputs:[{name:'actionId',type:'bytes32'},{name:'blockId',type:'bytes32'},{name:'recipient',type:'address'},{name:'amount',type:'uint256'},{name:'epoch',type:'uint256'},{name:'nonce',type:'uint256'}],outputs:[]},
+{type:'function',name:'settleSealed',stateMutability:'nonpayable',inputs:[{name:'sealedId',type:'bytes32'},{name:'actionId',type:'bytes32'},{name:'recipient',type:'address'},{name:'amount',type:'uint256'},{name:'epoch',type:'uint256'},{name:'nonce',type:'uint256'}],outputs:[]},
+{type:'function',name:'rotateKey',stateMutability:'nonpayable',inputs:[{name:'blockId',type:'bytes32'}],outputs:[]},
+{type:'function',name:'revokeMandate',stateMutability:'nonpayable',inputs:[{name:'blockId',type:'bytes32'}],outputs:[]},
+{type:'function',name:'getBlock',stateMutability:'view',inputs:[{name:'blockId',type:'bytes32'}],outputs:[{name:'',type:'tuple',components:[{name:'owner',type:'address'},{name:'operator',type:'address'},{name:'budget',type:'uint256'},{name:'spent',type:'uint256'},{name:'approvalThreshold',type:'uint256'},{name:'deadline',type:'uint256'},{name:'policyHash',type:'bytes32'},{name:'revoked',type:'bool'},{name:'exists',type:'bool'},{name:'epochConsumed',type:'uint256'},{name:'windowEpoch',type:'uint256'},{name:'windowOpenUntil',type:'uint256'}]}]},
+{type:'function',name:'getSealed',stateMutability:'view',inputs:[{name:'sealedId',type:'bytes32'}],outputs:[{name:'',type:'tuple',components:[{name:'blockId',type:'bytes32'},{name:'ctHash',type:'bytes32'},{name:'settled',type:'bool'},{name:'exists',type:'bool'}]}]},
+{type:'function',name:'nextNonce',stateMutability:'view',inputs:[{name:'blockId',type:'bytes32'}],outputs:[{name:'',type:'uint256'}]},
+{type:'function',name:'probeKeyStatus',stateMutability:'view',inputs:[{name:'account',type:'address'}],outputs:[{name:'ok',type:'bool'},{name:'len',type:'uint256'},{name:'registered',type:'bool'},{name:'possessionProven',type:'bool'}]},
+{type:'function',name:'isSettled',stateMutability:'view',inputs:[{name:'actionId',type:'bytes32'}],outputs:[{name:'',type:'bool'}]}
+];
+var ERR_NAMES=['SealedAlreadySettled','PossessionNotProven','HybridConfirmationInvalid','ThresholdApprovalMissing','RecipientNotAllowed','WindowNotOpen','EpochConsumed','BlockRevoked','BlockNotFound','SealedNotFound','InvalidActionId','InvalidBlock','InvalidNonce','NotConfirmer','NotOperator','NotOwner','CapExceeded','FailClosed','Replay'];
+var provider=null, account=null;
+var benchState={step:0,blockId:null,ctHash:null,sealedId:null,busy:false};
+var loopState={step:0,keys:null,activePqc:null,setupDone:false,blockId:null,sealedId:null,ctHash:null,merchant:null,preRotationEpoch:null,transport:null,gasPrice:null,busy:false};
+var _pub=null, _evmLoading=null, _pqcLoading=null;
+function log(id,m){var e=document.getElementById(id); if(e){e.textContent+=(e.textContent?'\n':'')+m; e.scrollTop=e.scrollHeight;}}
+function mainLog(m){log('mainLog',m)}
+function loopLog(m){log('loopLog',m)}
+function errText(e){var msgs=[]; var cur=e; for(var i=0;i<5&&cur;i++){if(cur.shortMessage)msgs.push(cur.shortMessage); else if(cur.message)msgs.push(cur.message); cur=cur.cause;} return msgs.join(' | ').slice(0,700)||String(e);}
+function errName(e){var t=errText(e)+' '+(e&&e.message?e.message:''); for(var i=0;i<ERR_NAMES.length;i++){if(t.indexOf(ERR_NAMES[i])!==-1)return ERR_NAMES[i];} return null;}
+function loadScriptOnce(src){return new Promise(function(res,rej){var s=document.createElement('script'); s.src=src; s.onload=function(){res()}; s.onerror=function(){rej(new Error('failed to load '+src))}; document.head.appendChild(s);});}
+function loadEvm(){if(window.SealEVM)return Promise.resolve(window.SealEVM); if(!_evmLoading){_evmLoading=loadScriptOnce('assets/seal-evm.js').then(function(){if(!window.SealEVM)throw new Error('assets/seal-evm.js loaded but SealEVM is missing'); var el=document.getElementById('evmState'); if(el)el.textContent='viem bundle loaded (assets/seal-evm.js). Bench steps send real transactions through QoreX and read the contract live.'; return window.SealEVM;});} return _evmLoading;}
+function loadPqc(){if(window.SealPQC)return Promise.resolve(window.SealPQC); if(!_pqcLoading){_pqcLoading=loadScriptOnce('assets/seal-pqc.js').then(function(){if(!window.SealPQC)throw new Error('assets/seal-pqc.js loaded but SealPQC is missing'); return window.SealPQC;});} return _pqcLoading;}
+function chainDef(E){return E.defineChain({id:EVM_CHAIN_ID,name:'QoreChain Diana Testnet',nativeCurrency:{name:'QOR',symbol:'QOR',decimals:18},rpcUrls:{default:{http:[RPC]}}});}
+function pub(){var E=window.SealEVM; if(!_pub){_pub=E.createPublicClient({chain:chainDef(E),transport:E.http(RPC)});} return _pub;}
+function ownerWallet(){var E=window.SealEVM; return E.createWalletClient({account:account,chain:chainDef(E),transport:E.custom(provider)});}
+function operatorWallet(){var E=window.SealEVM; return E.createWalletClient({account:E.privateKeyToAccount(loopState.keys.operator.pk),chain:chainDef(E),transport:E.http(RPC)});}
+async function waitTx(hash){var r=await pub().waitForTransactionReceipt({hash:hash}); if(r.status!=='success'){throw new Error('transaction reverted on chain: '+hash);} return r;}
+async function readBlock(blockId){return await pub().readContract({address:CONTRACT,abi:ABI,functionName:'getBlock',args:[blockId]});}
+async function readNonce(blockId){return await pub().readContract({address:CONTRACT,abi:ABI,functionName:'nextNonce',args:[blockId]});}
+function fusionActionId(blockId,operator,epoch,nonce){var E=window.SealEVM; return E.keccak256(E.encodeAbiParameters([{type:'uint256'},{type:'address'},{type:'bytes32'},{type:'address'},{type:'uint256'},{type:'uint256'}],[BigInt(EVM_CHAIN_ID),CONTRACT,blockId,operator,BigInt(epoch),BigInt(nonce)]));}
+function isAddr(v){return /^0x[0-9a-fA-F]{40}$/.test(v||'');}
+async function rpc(method,params){var r=await fetch(RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:method,params:params||[]})}); var j=await r.json(); return j.result;}
+async function probeChain(){try{var bn=await rpc('eth_blockNumber'); var cid=await rpc('eth_chainId'); document.getElementById('liveBlock').textContent='RPC live · block '+parseInt(bn,16)+' · chain '+parseInt(cid,16); mainLog('Probe ok: block '+parseInt(bn,16)+', chainId '+parseInt(cid,16)+' (expected 9800)'); return true;}catch(e){document.getElementById('liveBlock').textContent='RPC unreachable'; mainLog('Probe failed: '+e.message); return false;}}
+window.addEventListener('eip6963:announceProvider',function(ev){try{var d=ev.detail; if(d&&d.info&&d.info.rdns==='network.qore.qorex'&&d.provider&&typeof d.provider.request==='function'){provider=d.provider; setQorex('QoreX found via EIP-6963',false);}}catch(e){}});
+function refreshWalletGates(){
+  document.querySelectorAll('[data-run]').forEach(function(btn){
+    var n=parseInt(btn.getAttribute('data-run'),10);
+    var disabled=!account||benchState.step<n-1;
+    btn.disabled=disabled;
+    if(disabled&&!account){btn.title='Connect QoreX first';}else if(btn.title==='Connect QoreX first'){btn.removeAttribute('title');}
+  });
+  var fund=document.getElementById('btnFund');
+  if(fund){var fd=!account||!loopState.keys; fund.disabled=fd; if(fd&&!account){fund.title='Connect QoreX first';}else if(fund.title==='Connect QoreX first'){fund.removeAttribute('title');}}
+  var nextLoop=document.getElementById('btnNextLoop');
+  if(nextLoop){var nd=!account||!loopState.setupDone; nextLoop.disabled=nd; if(nd&&!account){nextLoop.title='Connect QoreX first';}else if(nextLoop.title==='Connect QoreX first'){nextLoop.removeAttribute('title');}}
+  var witness=document.querySelector('[data-lane="witness"]');
+  if(witness){var wd=!account; witness.disabled=wd; if(wd){witness.title='Connect QoreX first';}else if(witness.title==='Connect QoreX first'){witness.removeAttribute('title');}}
+}
+function setQorex(txt,connected){document.getElementById('qstatus').textContent=txt; document.getElementById('qdot').className='dot '+(connected?'on':''); refreshWalletGates();}
+function detectQorex(){
+  if(window.qorex&&window.qorex.evm&&typeof window.qorex.evm.request==='function'){provider=window.qorex.evm; setQorex('QoreX detected (window.qorex.evm)',!!account); return true;}
+  if(window.qorex&&typeof window.qorex.request==='function'){provider=window.qorex; setQorex('QoreX detected (window.qorex)',!!account); return true;}
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+  return !!provider;
+}
+document.getElementById('btnProbe').addEventListener('click',probeChain);
+document.getElementById('btnConnect').addEventListener('click',async function(){
+  detectQorex();
+  if(!provider||typeof provider.request!=='function'){setQorex('QoreX not found in this browser',false); document.getElementById('qdot').className='dot bad'; mainLog('Connect failed: QoreX provider not found. Install or unlock QoreX, then try again.'); return;}
+  try{var accts=await provider.request({method:'eth_requestAccounts'}); account=accts&&accts[0]; if(account){setQorex('QoreX connected',true); document.getElementById('qaddr').textContent='Owner: '+account+' · Chain 9800 · Contract '+CONTRACT; refreshWalletGates();} await probeChain();}catch(e){mainLog('Connect rejected: '+e.message);}
+});
+function loadRuns(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
+function saveRun(k,run){var a=loadRuns(k); a.unshift(run); localStorage.setItem(k,JSON.stringify(a.slice(0,50))); renderHistory();}
+function renderHistory(){
+  function render(id,key,emptyTxt){var el=document.getElementById(id); var a=loadRuns(key); if(!a.length){el.innerHTML='<div class="empty">'+emptyTxt+'</div>'; return;} el.innerHTML=a.map(function(r){return '<div class="run"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>'+r.title+'</b><span class="badge '+(r.status==='revoked'?'revoked':'')+'">'+r.status+'</span></div><div class="mono" style="margin-top:6px;color:var(--muted)">'+r.when+' · step reached: '+r.step+(r.detail?'<br>'+r.detail:'')+'</div></div>'}).join('');}
+  render('myRuns','seal-test-runs-v1','No runs yet in this browser. Run a bench step and it will appear here.');
+  render('confRuns','seal-confirmer-tests-v1','No confirmer tests yet in this browser.');
+}
+document.getElementById('btnClearHistory').addEventListener('click',function(){localStorage.removeItem('seal-test-runs-v1'); localStorage.removeItem('seal-confirmer-tests-v1'); renderHistory();});
+document.getElementById('btnExport').addEventListener('click',function(){var data={runs:loadRuns('seal-test-runs-v1'),confirmer:loadRuns('seal-confirmer-tests-v1')}; var b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='seal-test-history.json'; a.click();});
+// ---------- Six-step bench: every step is a real QoreX transaction or a real contract read ----------
+document.querySelectorAll('[data-run]').forEach(function(btn){btn.addEventListener('click',async function(){
+  var n=parseInt(btn.getAttribute('data-run'),10); var stepEl=document.querySelector('.step[data-step="'+n+'"]'); var out=stepEl.querySelector('[data-out]');
+  if(benchState.busy)return; if(!account){out.textContent='Not run: QoreX is not connected. Connect QoreX above first. No transaction was sent.'; stepEl.classList.add('done'); mainLog('Bench step '+n+' not run: QoreX not connected.'); return;}
+  benchState.busy=true; btn.disabled=true;
+  try{
+    var E=await loadEvm(); var w=ownerWallet(); var hash, rcpt;
+    if(n===1){
+      var op=document.getElementById('benchOperator').value.trim();
+      if(!isAddr(op))throw new Error('operator address is not a valid 0x address');
+      if(op.toLowerCase()===account.toLowerCase())throw new Error('operator must differ from the owner (the contract reverts InvalidBlock otherwise)');
+      benchState.blockId=E.keccak256(E.stringToHex('SEALTEST/BENCH/'+account.toLowerCase()+'/'+new Date().toISOString()));
+      var policy=E.keccak256(E.stringToHex('SEALTEST/BENCH/POLICY/'+benchState.blockId));
+      var deadline=BigInt(Math.floor(Date.now()/1000)+86400);
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'createBlock',args:[benchState.blockId,op,1000n,100n,deadline,policy],value:1000n});
+      rcpt=await waitTx(hash);
+      out.textContent='tx '+hash+'\nblock '+rcpt.blockNumber.toString()+'\nblockId '+benchState.blockId+' · budget 1000 wei · threshold 100 wei · operator '+op;
+    }
+    if(n===2){
+      var rec=document.getElementById('recipient').value.trim();
+      if(!isAddr(rec))throw new Error('recipient address is not a valid 0x address');
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'addRecipient',args:[benchState.blockId,rec,400n]});
+      rcpt=await waitTx(hash);
+      out.textContent='tx '+hash+'\nblock '+rcpt.blockNumber.toString()+'\nrecipient '+rec+' · cap 400 wei · blockId '+benchState.blockId;
+    }
+    if(n===3){
+      var p=document.getElementById('payload').value;
+      benchState.ctHash=E.keccak256(E.stringToHex(p));
+      benchState.sealedId=E.keccak256(E.stringToHex('SEALTEST/BENCH/SEALED/'+benchState.blockId));
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'sealManifest',args:[benchState.sealedId,benchState.blockId,benchState.ctHash]});
+      rcpt=await waitTx(hash);
+      out.textContent='tx '+hash+'\nblock '+rcpt.blockNumber.toString()+'\nctHash '+benchState.ctHash+'\nsealedId '+benchState.sealedId+'\nOnly ctHash and sealedId went on chain. ctHash is keccak256 of the payload text.';
+    }
+    if(n===4){
+      var sealed=await pub().readContract({address:CONTRACT,abi:ABI,functionName:'getSealed',args:[benchState.sealedId]});
+      var recomputed=E.keccak256(E.stringToHex(document.getElementById('payload').value));
+      var matchCt=sealed.ctHash.toLowerCase()===recomputed.toLowerCase();
+      var matchBlock=sealed.blockId.toLowerCase()===benchState.blockId.toLowerCase();
+      out.textContent='getSealed read live from '+CONTRACT+'\nstored ctHash '+sealed.ctHash+'\nrecomputed ctHash '+recomputed+'\nctHash match: '+matchCt+' · blockId match: '+matchBlock+' · settled: '+sealed.settled;
+      if(!matchCt||!matchBlock){throw new Error('readback mismatch: stored seal does not match the recomputed values (the payload field may have been edited after sealing)');}
+    }
+    if(n===5){
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'rotateKey',args:[benchState.blockId]});
+      rcpt=await waitTx(hash);
+      var blk=await readBlock(benchState.blockId);
+      out.textContent='tx '+hash+'\nblock '+rcpt.blockNumber.toString()+'\nKey rotated for block '+benchState.blockId+' · epochConsumed now '+blk.epochConsumed.toString()+' (read back from getBlock).';
+    }
+    if(n===6){
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'revokeMandate',args:[benchState.blockId]});
+      rcpt=await waitTx(hash);
+      var blk2=await readBlock(benchState.blockId);
+      out.textContent='tx '+hash+'\nblock '+rcpt.blockNumber.toString()+'\nMandate revoked · getBlock revoked: '+blk2.revoked+' · spent '+blk2.spent.toString()+' wei of '+blk2.budget.toString()+' wei. The unspent reserve stays in the contract, no reclaim path.';
+    }
+    stepEl.classList.add('done'); benchState.step=n;
+    saveRun('seal-test-runs-v1',{title:'Six-step bench',status:n===6?'revoked':'step '+n+' complete',step:n,when:new Date().toISOString(),detail:out.textContent});
+    var next=document.querySelector('[data-run="'+(n+1)+'"]'); if(next)next.disabled=false;
+    refreshWalletGates();
+    mainLog('Bench step '+n+' confirmed on chain.');
+  }catch(e){
+    out.textContent='Step '+n+' failed, nothing was recorded as done: '+(errName(e)?('reverted with '+errName(e)+' · '):'')+errText(e);
+    stepEl.classList.add('done'); btn.disabled=false;
+    mainLog('Bench step '+n+' failed: '+errText(e));
+  }
+  benchState.busy=false;
+});});
+// ---------- Full loop: browser test keys, native registration, real L1 to L9 ----------
+function hexBytes(hex){var E=window.SealEVM; return E.hexToBytes(hex);}
+function makeUnified(P,pk,pqcKeypair,evmAddr){
+  var addrBytes=hexBytes(evmAddr); var pubkey=P.secp256k1.getPublicKey(hexBytes(pk),true); var addrs=P.addressesFrom20(addrBytes);
+  return {addressBytes:addrBytes,cosmos:addrs.cosmos,evm:addrs.evm,svm:addrs.svm,privateKey:pk,publicKey:P.toHex(pubkey),pqc:pqcKeypair};
+}
+async function restJson(path){var r=await fetch(REST+path); if(!r.ok)throw new Error('REST '+path+' returned HTTP '+r.status); return r.json();}
+async function seqOf(qor1){var d=await restJson('/cosmos/auth/v1beta1/accounts/'+qor1); var a=(d.account&&d.account.base_account)||d.account; if(!a)throw new Error('no on-chain account found for '+qor1+' (fund it first)'); return {accountNumber:Number(a.account_number),sequence:Number(a.sequence)};}
+async function getTransport(){var P=window.SealPQC; if(!loopState.transport){loopState.transport=await P.StargateClient.connect(NATIVE_RPC);} return loopState.transport;}
+async function getGasPrice(){var P=window.SealPQC; if(!loopState.gasPrice){try{loopState.gasPrice=await P.recommendedGasPriceUqor({rest:REST});}catch(e){loopState.gasPrice='1';}} return loopState.gasPrice;}
+async function sendNative(unified,messages,gas,mode){
+  var P=window.SealPQC; var transport=await getTransport(); var gp=await getGasPrice();
+  var seq=await seqOf(unified.cosmos);
+  var fee={amount:[{denom:'uqor',amount:String(BigInt(gas)*BigInt(Math.ceil(Number(gp))))}],gas:String(gas)};
+  var signer=new P.EthNativeSigner(unified,mode==='classical'?{signMode:'classical',rest:REST}:{rest:REST});
+  var res=await signer.signAndBroadcast(transport,{chainId:CHAIN_ID_STR,accountNumber:seq.accountNumber,sequence:seq.sequence,fee:fee,messages:messages});
+  if(res.code&&res.code!==0){throw new Error('native transaction failed with code '+res.code+': '+(res.rawLog||''));}
+  return res.transactionHash;
+}
+async function registerKey(unified,label){
+  var P=window.SealPQC;
+  var status=await P.fetchPqcStatus({rest:REST,address:unified.cosmos});
+  if(status.registered){
+    var match=P.isRegisteredPqcKey(status,unified.pqc.publicKey);
+    if(match===true&&status.possessionProven){loopLog(label+': ML-DSA-87 key already registered with possession proven. No transaction sent.'); return 'already';}
+    if(match===false){throw new Error(label+': a different PQC key is already registered for '+unified.cosmos);}
+  }
+  var applied=await P.isUpgradeApplied({rest:REST,upgrade:P.CHAIN_UPGRADE_V3_2_3});
+  var pop=applied?P.signProofOfPossession({chainId:CHAIN_ID_STR,account:unified.cosmos,keypair:unified.pqc}):undefined;
+  var msg=P.buildRegisterPqcKeyMsg(unified.cosmos,{pqcKeypair:unified.pqc,proofOfPossession:pop});
+  var hash=await sendNative(unified,[msg],500000,'classical');
+  P.clearPqcStatusCache();
+  var after=await P.fetchPqcStatus({rest:REST,address:unified.cosmos});
+  var okMatch=P.isRegisteredPqcKey(after,unified.pqc.publicKey);
+  if(!after.registered||!after.possessionProven||okMatch!==true){throw new Error(label+': registration transaction landed ('+hash+') but status reads registered='+after.registered+' possessionProven='+after.possessionProven+' keyMatch='+okMatch);}
+  loopLog(label+': ML-DSA-87 key registered with proof of possession · native tx '+hash);
+  return hash;
+}
+async function openWindow(unified,label){
+  var P=window.SealPQC;
+  var existing=await P.fetchEvmWindow({rest:REST,address:unified.cosmos});
+  if(existing&&existing.live&&existing.allowedTargets&&existing.allowedTargets.length===1&&existing.allowedTargets[0].toLowerCase()===CONTRACT.toLowerCase()&&Number(existing.remainingTxs)>=10){loopLog(label+': scoped EVM window already live (remainingTxs '+existing.remainingTxs+'). No transaction sent.'); return 'already';}
+  var msg=P.openEvmWindowMsg({sender:unified.cosmos,blocks:17280,maxTxs:50,maxValue:'10000000',allowedTargets:[CONTRACT]});
+  var hash=await sendNative(unified,[msg],400000,'hybrid');
+  var after=await P.fetchEvmWindow({rest:REST,address:unified.cosmos});
+  if(!after.live||!after.allowedTargets||after.allowedTargets.length!==1||after.allowedTargets[0].toLowerCase()!==CONTRACT.toLowerCase()){throw new Error(label+': window transaction landed ('+hash+') but the window does not read back live and scoped to the contract.');}
+  loopLog(label+': scoped EVM window opened (17280 blocks, target '+CONTRACT+') · native tx '+hash);
+  return hash;
+}
+function refreshKeyInfo(){
+  var ki=document.getElementById('keyInfo'); if(!loopState.keys){ki.style.display='none'; return;}
+  ki.style.display='block';
+  ki.textContent='Test confirmer EVM: '+loopState.keys.confirmer.unified.evm+'\nTest confirmer qor1: '+loopState.keys.confirmer.unified.cosmos+'\nTest operator EVM: '+loopState.keys.operator.unified.evm+'\nTest operator qor1: '+loopState.keys.operator.unified.cosmos+'\nOwner (QoreX): '+(account||'not connected, connect above')+'\nAll three holders are different, as the contract requires. Fund both test keys, then register both keys and open their scoped windows before L4. Secret keys are held in session memory only and are never displayed or logged.';
+}
+document.getElementById('btnStartLoop').addEventListener('click',async function(){
+  var btn=this; btn.disabled=true;
+  try{
+    loopLog('Loading assets/seal-pqc.js (@qorechain/sdk plus @qorechain/pqc) on demand…');
+    var P=await loadPqc(); await loadEvm();
+    function genKey(){var pk=P.generatePrivateKey(); var acct=P.privateKeyToAccount(pk); var kp=P.generatePqcKeypair(); return {pk:pk,unified:makeUnified(P,pk,kp,acct.address)};}
+    var conf=genKey(); var op=genKey();
+    if(conf.unified.evm.toLowerCase()===op.unified.evm.toLowerCase()){throw new Error('generated keys collide, start again');}
+    loopState.keys={confirmer:conf,operator:op}; loopState.activePqc=conf.unified.pqc; loopState.step=0; loopState.setupDone=false; loopState.blockId=null;
+    document.getElementById('pqcBadge').textContent='ML-DSA-87 loaded in session (assets/seal-pqc.js)';
+    document.getElementById('keyBadge').textContent='Test keys in session memory only';
+    refreshKeyInfo();
+    document.getElementById('btnForget').disabled=false; document.getElementById('btnFund').disabled=false; document.getElementById('btnSetup').disabled=false; document.getElementById('btnSimReverts').disabled=false;
+    refreshWalletGates();
+    loopLog('Generated fresh keypairs in session memory: confirmer ML-DSA-87 public key '+conf.unified.pqc.publicKey.length+' bytes, secret key '+conf.unified.pqc.secretKey.length+' bytes; operator ML-DSA-87 public key '+op.unified.pqc.publicKey.length+' bytes. Each test key also holds a fresh secp256k1 key. A reload loses these keys by design.');
+    saveRun('seal-confirmer-tests-v1',{title:'Full loop started',status:'keys generated',step:0,when:new Date().toISOString(),detail:'Confirmer '+conf.unified.evm+' ('+conf.unified.cosmos+') · Operator '+op.unified.evm+' ('+op.unified.cosmos+')'});
+  }catch(e){loopLog('Start failed: '+errText(e)); btn.disabled=false;}
+});
+document.getElementById('btnFund').addEventListener('click',async function(){
+  if(!loopState.keys){loopLog('Fund not run: no test keys in session. Click Start first.'); return;}
+  if(!account){loopLog('Fund not run: QoreX is not connected. Connect QoreX above first. No transaction was sent.'); return;}
+  var btn=this; btn.disabled=true;
+  try{
+    var E=await loadEvm(); var w=ownerWallet();
+    var targets=[['confirmer',loopState.keys.confirmer.unified.evm],['operator',loopState.keys.operator.unified.evm]];
+    for(var i=0;i<targets.length;i++){
+      var hash=await w.sendTransaction({to:targets[i][1],value:E.parseEther('2')});
+      var rcpt=await waitTx(hash);
+      var bal=await pub().getBalance({address:targets[i][1]});
+      loopLog('Funded test '+targets[i][0]+' with 2 QOR · tx '+hash+' · block '+rcpt.blockNumber.toString()+' · balance now '+E.formatEther(bal)+' QOR.');
+    }
+  }catch(e){loopLog('Funding failed: '+errText(e));}
+  btn.disabled=false;
+});
+document.getElementById('btnSetup').addEventListener('click',async function(){
+  if(!loopState.keys){loopLog('Setup not run: no test keys in session. Click Start first.'); return;}
+  var btn=this; btn.disabled=true;
+  try{
+    await loadPqc(); await loadEvm();
+    loopLog('Connecting StargateClient transport to '+NATIVE_RPC+' …');
+    await getTransport();
+    await registerKey(loopState.keys.confirmer.unified,'Confirmer');
+    await registerKey(loopState.keys.operator.unified,'Operator');
+    await openWindow(loopState.keys.confirmer.unified,'Confirmer');
+    await openWindow(loopState.keys.operator.unified,'Operator');
+    loopState.setupDone=true;
+    document.getElementById('btnNextLoop').disabled=false;
+    refreshWalletGates();
+    loopLog('Setup complete: both ML-DSA-87 keys are registered with possession proven and both scoped windows are live. L1 to L9 are ready. Note: settleSealed requires the operator to be possession-proven, which is why the operator key is registered too.');
+    saveRun('seal-confirmer-tests-v1',{title:'Full loop setup',status:'keys registered, windows open',step:0,when:new Date().toISOString(),detail:'Confirmer '+loopState.keys.confirmer.unified.cosmos+' · Operator '+loopState.keys.operator.unified.cosmos});
+  }catch(e){loopLog('Setup failed: '+errText(e));}
+  btn.disabled=false;
+});
+document.getElementById('btnForget').addEventListener('click',function(){
+  loopState.keys=null; loopState.activePqc=null; loopState.step=0; loopState.setupDone=false; loopState.blockId=null; loopState.sealedId=null;
+  if(loopState.transport&&loopState.transport.disconnect){try{loopState.transport.disconnect();}catch(e){}} loopState.transport=null;
+  document.getElementById('keyInfo').style.display='none'; document.getElementById('keyBadge').textContent='No test keys in session'; document.getElementById('pqcBadge').textContent='ML-DSA-87 code loaded, no keys in session';
+  ['btnForget','btnFund','btnSetup','btnNextLoop','btnSimReverts'].forEach(function(id){document.getElementById(id).disabled=true;});
+  document.getElementById('btnStartLoop').disabled=false;
+  refreshWalletGates();
+  document.querySelectorAll('#loopSteps li').forEach(function(li){li.style.color=''; if(li.getAttribute('data-orig'))li.innerHTML=li.getAttribute('data-orig');});
+  loopLog('Test keys forgotten. Session memory wiped for this page.');
+});
+document.querySelectorAll('#loopSteps li').forEach(function(li){li.setAttribute('data-orig',li.innerHTML);});
+var LOOP_NAMES=['','L1 Create block','L2 Add recipient','L3 Seal payload','L4 Activate window','L5 Spend 50 wei','L6 Settle sealed payload 50 wei','L7 Rotate key','L8 Re-proof and spend again','L9 Revoke mandate'];
+document.getElementById('btnNextLoop').addEventListener('click',async function(){
+  if(!loopState.keys){loopLog('Loop step not run: no test keys in session.'); return;}
+  if(!account){loopLog('Loop step not run: QoreX is not connected. The owner transactions in this loop are sent through QoreX.'); return;}
+  if(loopState.busy)return; loopState.busy=true; var btn=this; btn.disabled=true;
+  var s=loopState.step+1;
+  try{
+    var E=await loadEvm(); var P=window.SealPQC; var w=ownerWallet(); var hash, rcpt, detail='';
+    var conf=loopState.keys.confirmer.unified, oper=loopState.keys.operator.unified;
+    if(s===1){
+      var merchant=document.getElementById('recipient').value.trim();
+      if(!isAddr(merchant))throw new Error('recipient / merchant address is not a valid 0x address');
+      loopState.merchant=merchant;
+      loopState.blockId=E.keccak256(E.stringToHex('SEALTEST/LOOP/'+account.toLowerCase()+'/'+new Date().toISOString()));
+      var policy=E.keccak256(E.stringToHex('SEALTEST/LOOP/POLICY/'+loopState.blockId));
+      var deadline=BigInt(Math.floor(Date.now()/1000)+86400);
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'createBlock',args:[loopState.blockId,oper.evm,1000n,100n,deadline,policy],value:1000n});
+      rcpt=await waitTx(hash);
+      detail='createBlock tx '+hash+' · block '+rcpt.blockNumber.toString()+' · blockId '+loopState.blockId+' · operator '+oper.evm+' · budget 1000 wei';
+    }
+    if(s===2){
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'addRecipient',args:[loopState.blockId,loopState.merchant,400n]});
+      rcpt=await waitTx(hash);
+      detail='addRecipient tx '+hash+' · block '+rcpt.blockNumber.toString()+' · merchant '+loopState.merchant+' · cap 400 wei';
+    }
+    if(s===3){
+      var p=document.getElementById('payload').value;
+      loopState.ctHash=E.keccak256(E.stringToHex(p));
+      loopState.sealedId=E.keccak256(E.stringToHex('SEALTEST/LOOP/SEALED/'+loopState.blockId));
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'sealManifest',args:[loopState.sealedId,loopState.blockId,loopState.ctHash]});
+      rcpt=await waitTx(hash);
+      detail='sealManifest tx '+hash+' · block '+rcpt.blockNumber.toString()+' · ctHash '+loopState.ctHash+' · sealedId '+loopState.sealedId;
+    }
+    if(s===4){
+      if(!loopState.setupDone)throw new Error('the confirmer key is not registered yet. Run Register test keys and open scoped windows first. No transaction was sent.');
+      var blk=await readBlock(loopState.blockId); var nonce=await readNonce(loopState.blockId);
+      var epoch=Number(blk.epochConsumed)+1;
+      var digest=fusionActionId(loopState.blockId,ZERO_ADDR,epoch,Number(nonce));
+      var sig=P.pqcSign(loopState.activePqc.secretKey,hexBytes(digest));
+      var okLocal=P.pqcVerify(loopState.activePqc.publicKey,hexBytes(digest),sig);
+      loopLog('L4: read epochConsumed '+blk.epochConsumed.toString()+' and nextNonce '+nonce.toString()+' from the contract. Activation digest '+digest+' signed with the confirmer ML-DSA-87 key; local pqcVerify: '+okLocal+'.');
+      if(!okLocal)throw new Error('local pqcVerify of the activation signature failed. No transaction was sent.');
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'activateWindow',args:[loopState.blockId,conf.evm,P.toHex(loopState.activePqc.publicKey),P.toHex(sig),3600n,nonce]});
+      rcpt=await waitTx(hash);
+      detail='activateWindow tx '+hash+' · block '+rcpt.blockNumber.toString()+' · epoch '+epoch+' · nonce '+nonce.toString()+' · confirmer '+conf.evm;
+    }
+    if(s===5){
+      var blk5=await readBlock(loopState.blockId); var nonce5=await readNonce(loopState.blockId);
+      var action5=fusionActionId(loopState.blockId,oper.evm,Number(blk5.epochConsumed),Number(nonce5));
+      loopLog('L5: read epochConsumed '+blk5.epochConsumed.toString()+' and nextNonce '+nonce5.toString()+' from the contract. actionId '+action5+'.');
+      hash=await operatorWallet().writeContract({address:CONTRACT,abi:ABI,functionName:'spend',args:[action5,loopState.blockId,loopState.merchant,50n,blk5.epochConsumed,nonce5]});
+      rcpt=await waitTx(hash);
+      detail='spend tx '+hash+' · block '+rcpt.blockNumber.toString()+' · 50 wei to '+loopState.merchant+' · actionId '+action5;
+    }
+    if(s===6){
+      var blk6=await readBlock(loopState.blockId); var nonce6=await readNonce(loopState.blockId);
+      var action6=fusionActionId(loopState.blockId,oper.evm,Number(blk6.epochConsumed),Number(nonce6));
+      loopLog('L6: read epochConsumed '+blk6.epochConsumed.toString()+' and nextNonce '+nonce6.toString()+' from the contract. actionId '+action6+'. The operator must be possession-proven for settleSealed.');
+      hash=await operatorWallet().writeContract({address:CONTRACT,abi:ABI,functionName:'settleSealed',args:[loopState.sealedId,action6,loopState.merchant,50n,blk6.epochConsumed,nonce6]});
+      rcpt=await waitTx(hash);
+      detail='settleSealed tx '+hash+' · block '+rcpt.blockNumber.toString()+' · 50 wei to '+loopState.merchant+' · actionId '+action6;
+    }
+    if(s===7){
+      var blk7=await readBlock(loopState.blockId); loopState.preRotationEpoch=Number(blk7.epochConsumed);
+      var newKp=P.generatePqcKeypair();
+      var pendingUnified={addressBytes:conf.addressBytes,cosmos:conf.cosmos,evm:conf.evm,svm:conf.svm,privateKey:loopState.keys.confirmer.pk,publicKey:conf.publicKey,pqc:newKp};
+      loopState.pendingPqc=newKp;
+      loopLog('L7: generated a fresh ML-DSA-87 keypair for the confirmer and stored it in session memory before broadcasting the rotation. Old epochConsumed read from the contract: '+blk7.epochConsumed.toString()+'.');
+      var rotBytes=new TextEncoder().encode(P.rotationSignBytes(CHAIN_ID_STR,1,conf.cosmos,loopState.activePqc.publicKey,newKp.publicKey));
+      var oldSig=P.pqcSign(loopState.activePqc.secretKey,rotBytes); var newSig=P.pqcSign(newKp.secretKey,rotBytes);
+      if(!P.pqcVerify(loopState.activePqc.publicKey,rotBytes,oldSig)||!P.pqcVerify(newKp.publicKey,rotBytes,newSig)){throw new Error('local pqcVerify of the rotation signatures failed. No transaction was sent.');}
+      var rotMsg=P.rotatePqcKeyMsg({sender:conf.cosmos,oldPublicKey:loopState.activePqc.publicKey,newPublicKey:newKp.publicKey,oldSignature:oldSig,newSignature:newSig});
+      var rotHash=await sendNative(conf,[rotMsg],500000,'hybrid');
+      P.clearPqcStatusCache();
+      var afterRot=await P.fetchPqcStatus({rest:REST,address:conf.cosmos});
+      var newMatch=P.isRegisteredPqcKey(afterRot,newKp.publicKey);
+      if(!afterRot.registered||!afterRot.possessionProven||newMatch!==true){throw new Error('rotation transaction landed ('+rotHash+') but the new key does not read back registered with possession proven. The new keypair is still held in session memory.');}
+      loopState.keys.confirmer.unified.pqc=newKp; loopState.activePqc=newKp; loopState.pendingPqc=null;
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'rotateKey',args:[loopState.blockId]});
+      rcpt=await waitTx(hash);
+      detail='MsgRotatePQCKey native tx '+rotHash+' (new ML-DSA-87 key registered, possession proven) · rotateKey tx '+hash+' · block '+rcpt.blockNumber.toString();
+    }
+    if(s===8){
+      if(!loopState.setupDone)throw new Error('setup is not complete. No transaction was sent.');
+      var blk8=await readBlock(loopState.blockId); var nonce8=await readNonce(loopState.blockId);
+      var epoch8=Number(blk8.epochConsumed)+1;
+      var digest8=fusionActionId(loopState.blockId,ZERO_ADDR,epoch8,Number(nonce8));
+      var sig8=P.pqcSign(loopState.activePqc.secretKey,hexBytes(digest8));
+      var ok8=P.pqcVerify(loopState.activePqc.publicKey,hexBytes(digest8),sig8);
+      loopLog('L8: read epochConsumed '+blk8.epochConsumed.toString()+' and nextNonce '+nonce8.toString()+' from the contract. Re-proof digest signed with the rotated confirmer key; local pqcVerify: '+ok8+'.');
+      if(!ok8)throw new Error('local pqcVerify of the re-proof signature failed. No transaction was sent.');
+      var actHash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'activateWindow',args:[loopState.blockId,conf.evm,P.toHex(loopState.activePqc.publicKey),P.toHex(sig8),3600n,nonce8]});
+      var actRcpt=await waitTx(actHash);
+      var blk8b=await readBlock(loopState.blockId); var nonce8b=await readNonce(loopState.blockId);
+      var action8=fusionActionId(loopState.blockId,oper.evm,Number(blk8b.epochConsumed),Number(nonce8b));
+      var spendHash=await operatorWallet().writeContract({address:CONTRACT,abi:ABI,functionName:'spend',args:[action8,loopState.blockId,loopState.merchant,50n,blk8b.epochConsumed,nonce8b]});
+      var spendRcpt=await waitTx(spendHash);
+      detail='re-proof activateWindow tx '+actHash+' · block '+actRcpt.blockNumber.toString()+' · spend tx '+spendHash+' · block '+spendRcpt.blockNumber.toString()+' · 50 wei · actionId '+action8;
+    }
+    if(s===9){
+      hash=await w.writeContract({address:CONTRACT,abi:ABI,functionName:'revokeMandate',args:[loopState.blockId]});
+      rcpt=await waitTx(hash);
+      var blk9=await readBlock(loopState.blockId);
+      detail='revokeMandate tx '+hash+' · block '+rcpt.blockNumber.toString()+' · getBlock revoked: '+blk9.revoked+' · spent '+blk9.spent.toString()+' wei of '+blk9.budget.toString()+' wei. The unspent reserve is trapped, see Honest limits.';
+    }
+    loopState.step=s;
+    var li=document.querySelector('[data-l="'+s+'"]'); if(li){li.style.color='var(--ink)'; li.innerHTML+=' · done';}
+    loopLog(LOOP_NAMES[s]+' confirmed on chain. '+detail);
+    saveRun('seal-confirmer-tests-v1',{title:'Full loop '+LOOP_NAMES[s],status:s===9?'revoked':'in progress',step:s,when:new Date().toISOString(),detail:detail});
+    if(s>=9){loopLog('Loop complete at revoked. Unspent reserve is trapped, see Honest limits.');}
+    else{btn.disabled=false;}
+  }catch(e){
+    loopLog(LOOP_NAMES[s]+' failed, the step was not marked done: '+(errName(e)?('reverted with '+errName(e)+' · '):'')+errText(e));
+    btn.disabled=false;
+  }
+  loopState.busy=false;
+});
+document.getElementById('btnSimReverts').addEventListener('click',async function(){
+  if(!loopState.keys||!loopState.blockId){loopLog('Simulations not run: no loop block exists yet in this session. Simulations run against the loop block once L6, L7 or L9 has completed.'); return;}
+  var btn=this; btn.disabled=true;
+  try{
+    var E=await loadEvm(); var oper=loopState.keys.operator.unified.evm;
+    async function sim(label,fn,args,from){
+      try{await pub().simulateContract({address:CONTRACT,abi:ABI,functionName:fn,args:args,account:from}); loopLog('Simulation '+label+': did NOT revert (read-only simulateContract, no transaction sent).');}
+      catch(e){var nm=errName(e); loopLog('Simulation '+label+': reverted with '+(nm||'an error')+' (read-only simulateContract, no transaction sent). '+(nm?'':errText(e)));}
+    }
+    var blk=await readBlock(loopState.blockId); var nonce=await readNonce(loopState.blockId);
+    if(loopState.step>=6&&loopState.step<9){
+      var aSettle=fusionActionId(loopState.blockId,oper,Number(blk.epochConsumed),Number(nonce));
+      await sim('settleSealed again on the settled seal','settleSealed',[loopState.sealedId,aSettle,loopState.merchant,50n,blk.epochConsumed,nonce],oper);
+    }
+    if(loopState.step>=7&&loopState.preRotationEpoch!==null&&loopState.step<9){
+      var aOld=fusionActionId(loopState.blockId,oper,loopState.preRotationEpoch,Number(nonce));
+      await sim('spend under the pre-rotation epoch','spend',[aOld,loopState.blockId,loopState.merchant,50n,BigInt(loopState.preRotationEpoch),nonce],oper);
+    }
+    if(loopState.step>=9){
+      var aRev=fusionActionId(loopState.blockId,oper,Number(blk.epochConsumed),Number(nonce));
+      await sim('spend after revocation','spend',[aRev,loopState.blockId,loopState.merchant,50n,blk.epochConsumed,nonce],oper);
+    }
+    if(loopState.step<6){loopLog('No simulation is applicable yet: finish L6 (settle), L7 (rotate) or L9 (revoke) first, then run simulations again.');}
+  }catch(e){loopLog('Simulations failed: '+errText(e));}
+  btn.disabled=false;
+});
+// ---------- Confirmer lanes: real contract reads ----------
+document.querySelectorAll('[data-lane]').forEach(function(b){b.addEventListener('click',async function(){
+  var out=b.parentElement.querySelector('[data-lane-out]'); var lane=b.getAttribute('data-lane');
+  try{
+    var E=await loadEvm();
+    if(lane==='witness'){
+      if(!account){out.textContent='No wallet connected. Connect QoreX first. No contract call was made.'; return;}
+      var probe=await pub().readContract({address:CONTRACT,abi:ABI,functionName:'probeKeyStatus',args:[account]});
+      out.textContent='probeKeyStatus read live from the contract for '+account+'\nok: '+probe.ok+' · returndata length: '+probe.len.toString()+' · registered: '+probe.registered+' · possessionProven: '+probe.possessionProven+'\nThe gate is registered AND possessionProven. Empty returndata would be treated as failure.';
+    }else{
+      var sealed=await pub().readContract({address:CONTRACT,abi:ABI,functionName:'getSealed',args:[REC_SEALED]});
+      var matchCt=sealed.ctHash.toLowerCase()===REC_CTHASH.toLowerCase(); var matchBlock=sealed.blockId.toLowerCase()===REC_BLOCK.toLowerCase();
+      out.textContent='getSealed read live from the contract for the recorded seal\nstored blockId '+sealed.blockId+'\nstored ctHash '+sealed.ctHash+'\nsettled: '+sealed.settled+' · ctHash matches the recorded run: '+matchCt+' · blockId matches the recorded run: '+matchBlock;
+      saveRun('seal-confirmer-tests-v1',{title:'Evidence lane verify',status:'checked',step:'evidence',when:new Date().toISOString(),detail:out.textContent});
+    }
+  }catch(e){out.textContent='Live read failed: '+errText(e);}
+});});
+renderHistory(); probeChain(); detectQorex(); refreshWalletGates();
+
+</script>
+</body>
+</html>
